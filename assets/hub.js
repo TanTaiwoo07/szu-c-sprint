@@ -60,9 +60,11 @@
    try{
      const sealed=localStorage.getItem('szu-'+k+'-cache-v1:'+u.id);
      if(!sealed)return null;
-     const {base,state,version}=JSON.parse(await vault.open(u.key,sealed,k));
+     const {base,state,version,dirty}=JSON.parse(await vault.open(u.key,sealed,k));
      if(!state||!Number.isSafeInteger(version)||version<0)return null;
-     return {stats:info(k,state),version,dirty:base?JSON.stringify(state)!==JSON.stringify(base):!!state.savedAt}
+     // Older checkpoints can differ in property order and derived fields after validation.
+     const pending=typeof dirty==='boolean'?dirty:(state.savedAt||0)>(base?.savedAt||0);
+     return {stats:info(k,state),version,dirty:pending}
    }catch{return null}
  }
  async function one(k,u,response){

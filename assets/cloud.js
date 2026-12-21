@@ -60,7 +60,7 @@ window.studyCloud=(()=>{
  function checkpoint(u){
    if(user!==u)return;
    const turn=++u.turn;
-   const data=JSON.stringify({version:u.version,base:u.base,state:st});
+   const data=JSON.stringify({version:u.version,base:u.base,state:st,dirty:u.dirty});
    u.pending=vault.seal(u.key,data).then(box=>{
     if(user!==u||turn!==u.turn)return;
     localStorage.setItem(u.cache,box);u.cacheErr=false;persist=true
