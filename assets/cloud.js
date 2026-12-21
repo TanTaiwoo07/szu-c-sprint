@@ -1,15 +1,16 @@
 /* The active account is scoped to this tab. Guest progress stays local. */
 window.studyCloud=(()=>{
  'use strict';
- const api='https://szu-c-sprint-sync.taiwoo-chen.workers.dev/v1/';
+ const {course,name:subject}=courseNav,math=course!=='c';
+ const api='https://szu-c-sprint-sync.taiwoo-chen.workers.dev/v1/'+(math?course+'/':'');
  const encode=txt=>new TextEncoder().encode(txt);
  const userId=async name=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encode('szu-c-sprint:v1:'+name))),b=>b.toString(16).padStart(2,'0')).join('');
  const equal=(u,v)=>JSON.stringify(u)===JSON.stringify(v);
  const copy=v=>JSON.parse(JSON.stringify(v));
  let user=null,starting=false,mode='login',notice='',serial=0;
 
- const empty=()=>safeProgress({answers:{},read:{},solved:{},failed:{},drafts:{},inputs:{},day:0});
- const hasWork=s=>!!(s.resume||s.last||s.day||s.attempt||s.diag||s.practice||s.alternates?.length||[s.answers,s.read,s.drafts,s.inputs,s.failed,s.solved].some(m=>Object.keys(m).length));
+ const empty=()=>math?mathRules.clean({}):safeProgress({answers:{},read:{},solved:{},failed:{},drafts:{},inputs:{},day:0});
+ const hasWork=s=>math?!!(s.savedAt||s.resume||s.exam||Object.keys(s.answers).length||Object.keys(s.read).length):!!(s.resume||s.last||s.day||s.attempt||s.diag||s.practice||s.alternates?.length||[s.answers,s.read,s.drafts,s.inputs,s.failed,s.solved].some(m=>Object.keys(m).length));
  const messages={taken:'用户名已注册，请直接登录或更换用户名。',credentials:'用户名或密码不正确，请重试。',size:'存档超过容量，请精简过长的代码或测试输入后重试。',slow:'操作过于频繁，稍后会重试。',session:'登录已过期，请重新登录。',network:'暂时无法连接云端，请检查网络。',service:'云服务暂时不可用，请稍后重试。',invalid:'进度验证失败，已停止写入。请保留本机备份。'};
  function problem(code){return Object.assign(Error(messages[code]||messages.service),{code})}
  async function call(action,data,account=null,leaving=false){
@@ -38,21 +39,21 @@ window.studyCloud=(()=>{
   if(!user){
    const reg=mode==='register';
    return `<section class="panel stack" id="cloudCard"><div class="spread wrap"><h2>${reg?'创建同步账号':'登录云同步'}</h2><button class="link" type="button" id="change-mode" onclick="studyCloud.toggle()">${reg?'已有账号，去登录':'首次使用？注册账号'}</button></div>
-   <p class="small muted">本网站独立账号。登录后，答题进度、错题、模考、代码和输入会在浏览器加密后自动同步。无需 GitHub 或 Cloudflare 账号。</p>
+   <p class="small muted">C 语言、高数、线代共用一个账号，三门课分开加密保存。已注册过任一门课，直接登录即可。</p>
    <form id="cloud-form" class="stack" onsubmit="studyCloud.submit(event)">
     <div class="cloudFields">
      <label>用户名<input id="cloud-name" name="username" class="input" placeholder="3–32 位字母、数字、_ 或 -" autocapitalize="none" autocomplete="username" spellcheck="false" required maxlength="32"></label>
      <label>密码<input type="password" id="cloud-password" class="input" name="password" placeholder="至少 12 个字符" required maxlength="128" autocomplete="${reg?'new-password':'current-password'}"></label>
     </div>
     ${reg?`<label>确认密码<input type="password" id="cloud-confirm" class="input" name="confirm" autocomplete="new-password" placeholder="再输入一遍新密码" maxlength="128" required></label><div class="note accent">请使用独立的长密码并保存好。本站不收集邮箱，遗失密码无法替你解密云端进度。</div>`:''}
-    ${hasWork(st)?`<label class="small"><input type="checkbox" id="take-guest" ${reg?'checked':''}> 将本机访客进度合并到此账号，保留访客副本。公用电脑请取消勾选。</label>`:''}
+    ${hasWork(st)?`<label class="small"><input type="checkbox" id="take-guest" ${reg?'checked':''}> 将本机的${subject}访客进度合并到此账号，保留访客副本。公用电脑请取消勾选。</label>`:''}
     <div role="status" id="cloud-error" class="small failed" ${notice?'':'hidden'}>${esc(notice)}</div>
-    <div class="flex wrap"><button class="btn primary" id="cloud-submit" type="submit">${reg?'注册并同步':'登录并同步'} ${I('arrow')}</button><small>本标签页登录有效期 24 小时</small></div>
+    <div class="flex wrap"><button class="btn primary" id="cloud-submit" type="submit">${reg?'注册并同步':'登录并同步'} ${I('arrow')}</button><small>本标签页内切换课程免登录 · 24 小时有效</small></div>
    </form></section>`
   }
-  return `<section class="panel stack" id="cloudCard"><div class="spread wrap"><h2>云同步 · ${esc(user.name)}</h2><button class="link" id="sign-out" onclick="studyCloud.signout()">${user.expired?'退出并重新登录':'退出登录'}</button></div>
+  return `<section class="panel stack" id="cloudCard"><div class="spread wrap"><h2>${subject} · ${esc(user.name)}</h2><button class="link" id="sign-out" onclick="studyCloud.signout()">${user.expired?'退出并重新登录':'退出登录'}</button></div>
   <p id="cloud-feedback" role="status" class="muted small"></p>
-  <div class="flex wrap"><button type="button" class="btn sm" onclick="studyCloud.sync(true)" ${user.expired?'disabled':''}>立即同步</button><small>更改后自动保存，离线时暂存，联网后重试。</small></div></section>`
+  <div class="flex wrap"><button type="button" class="btn sm" onclick="studyCloud.sync(true)" ${user.expired?'disabled':''}>立即同步</button><small>三科共用登录，进度分开保存。退出后本标签页的三科均会退出。</small></div></section>`
  }
  function toggle(){
    if(starting||user)return;
@@ -62,7 +63,7 @@ window.studyCloud=(()=>{
  }
  function conflicts(){
   if(!st.alternates?.length)return '';
-  return `<section class="panel stack"><h3>其他设备上的草稿版本</h3><p class="muted small">两边修改了同一道题。最近 20 份不同的草稿会留在这里，点击展开后可复制代码。</p>${st.alternates.map((v,i)=>details(`${i+1}　${v.id==='free'?'自由编程区':esc(get(v.id).task.title)}`,`<pre class="snip">${esc(v.code)}</pre>`)).join('')}</section>`
+  return `<section class="panel stack"><h3>其他设备上的草稿版本</h3><p class="muted small">两边修改了同一道题。最近 20 份不同的草稿会留在这里，点击展开后可复制内容。</p>${st.alternates.map((v,i)=>details(`${i+1}　${math?esc(v.id):v.id==='free'?'自由编程区':esc(get(v.id).task.title)}`,`<pre class="snip">${esc(v.code)}</pre>`)).join('')}</section>`
  }
  async function readCache(u){
    const box=localStorage.getItem(u.cache);
@@ -95,13 +96,18 @@ window.studyCloud=(()=>{
   if(!res.ciphertext&&res.version===u.version)return u.base;
   try{
     const payload=JSON.parse(await vault.open(u.key,res.ciphertext));
-    if(payload.v!==1||payload.owner!==u.id||payload.revision!==res.version)throw Error();
+    if(payload.v!==1||(payload.course??'c')!==course||payload.owner!==u.id||payload.revision!==res.version)throw Error();
     return safeProgress(payload.data)
   }catch{throw problem('invalid')}
  }
  function applyState(next){
    const before=st;
    st=next;
+   if(math){
+     user.silent=true;
+     try{refreshMathView()}finally{user.silent=false}
+     return
+   }
    if(route==='q')session=st[st.currentQuiz]||st.diag||st.practice;
    else session=null;
    if(route==='solve'&&cm){
@@ -120,6 +126,7 @@ window.studyCloud=(()=>{
    if(res.version===u.version){u.updated=res.updated;return}
    const remote=await decode(u,res);
    if(user!==u)return;
+   if(!remote&&u.version>0)throw problem('invalid');
    const here=safeProgress(st);
    const next=u.dirty?safeProgress(mergeStudy(u.base,here,remote)):remote;
    u.base=copy(remote);u.version=res.version;u.updated=res.updated;
@@ -129,7 +136,7 @@ window.studyCloud=(()=>{
  }
  async function upload(u,leaving){
    const edit=u.edit,data=safeProgress(st),version=u.version;
-   const ciphertext=await vault.seal(u.key,JSON.stringify({v:1,owner:u.id,revision:version+1,data}));
+   const ciphertext=await vault.seal(u.key,JSON.stringify({v:1,course,owner:u.id,revision:version+1,data}));
    if(user!==u)return;
    if(ciphertext.length>1500000)throw problem('size');
    const res=await call('save',{version,ciphertext},u,leaving);
@@ -185,12 +192,20 @@ window.studyCloud=(()=>{
  }
  async function openAccount(auth,res,guest,restoring=false){
    const id=await userId(auth.name);
-   const u={...auth,id,cache:'szu-c-cache-v1:'+id,turn:0,base:null,version:0,edit:0,updated:0,delay:2500,dirty:false};
+   const u={...auth,id,cache:'szu-'+course+'-cache-v1:'+id,turn:0,base:null,version:0,edit:0,updated:0,delay:2500,dirty:false};
    let stored=null;
    try{stored=await readCache(u)}catch(e){if(e.name==='SecurityError')u.cacheErr=true;else throw problem('invalid')}
    if(stored){u.base=stored.base;u.version=stored.version}
    let next=stored?.state||null;
+   if(restoring&&navigator.onLine&&!stored){
+     try{res=await call('read',{version:0},u)}
+     catch(e){
+       if(e.code==='session'){await vault.forget();throw e}
+       u.problem=messages[e.code]||messages.network;
+     }
+   }
    if(res){
+     if(res.version<u.version)throw problem('invalid');
      const remote=await decode(u,res);
      if(remote&&(!stored||equal(next,u.base)))next=copy(remote);
      else if(remote&&stored.version!==res.version)next=safeProgress(mergeStudy(u.base,next,remote));
@@ -198,12 +213,16 @@ window.studyCloud=(()=>{
    }
    if(guest&&hasWork(guest))next=next?safeProgress(mergeStudy(null,guest,next)):guest;
    next=next||empty();
-   u.dirty=(!!res||!!stored)&&!equal(next,u.base);
+   u.dirty=u.base?!equal(next,u.base):hasWork(next);
    if(!restoring)try{await vault.remember(auth)}catch{u.temporary=true}
-   user=u;session=null;st=copy(next);persist=!u.cacheErr;
+   user=u;if(!math)session=null;st=copy(next);persist=!u.cacheErr;
    u.expiryTimer=setTimeout(()=>expired(u),Math.max(0,u.expires-Date.now()));
    checkpoint(u);header();
-   if(restoring){u.silent=true;try{render()}finally{u.silent=false}sync()}
+   if(restoring){
+     u.silent=true;
+     try{render()}finally{u.silent=false}
+     if(res&&!u.dirty)schedule(u,45000);else sync()
+   }
    else{go('progress');header();if(u.dirty)sync();else schedule(u,45000)}
  }
  async function submit(e){
@@ -235,7 +254,7 @@ window.studyCloud=(()=>{
  async function end(u){
    if(user!==u)return;
    clearTimeout(u.timer);clearTimeout(u.expiryTimer);await u.pending;
-   user=null;session=null;serial++;
+   user=null;if(!math)session=null;serial++;
    call('logout',{},u,true).catch(()=>{});
    vault.forget().catch(()=>{});
    st=empty();persist=true;loadProgress();mode='login';notice='';
@@ -257,7 +276,7 @@ window.studyCloud=(()=>{
    let auth;
    try{auth=await vault.recall()}catch{}
    if(turn!==serial)return;
-   if(auth)try{await openAccount(auth,null,null,true);return}catch{notice='无法读取此账号的缓存，请重新登录。'}
+   if(auth)try{await openAccount(auth,null,null,true);return}catch{notice='登录过期或缓存无法读取，请重新登录。'}
    render();header()
  }
  function changed(){if(user&&!user.silent)change()}
@@ -266,6 +285,15 @@ window.studyCloud=(()=>{
  window.addEventListener('offline',()=>{if(user){user.problem='目前离线，待联网后同步。';header()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(user?.dirty)sync(false,true)}else focus()});
  window.addEventListener('pagehide',()=>{if(user?.dirty)sync(false,true)});
- window.addEventListener('pageshow',e=>{if(e.persisted)focus()});
- return {init,toggle,submit,card,header,changed,sync,signout,conflicts,signed:()=>!!user,silent:()=>!!user?.silent}
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ // Finish the encrypted local checkpoint before the next subject takes over.
+ async function leave(){
+   const u=user;
+   if(!u)return true;
+   if(u.dirty||u.flight)await Promise.race([sync(),new Promise(done=>setTimeout(done,2500))]);
+   await u.pending;
+   if(u.cacheErr&&u.dirty){toast('本机存储空间不足，请同步完成后再换课。');return false}
+   return true
+ }
+ return {init,leave,toggle,submit,card,header,changed,sync,signout,conflicts,signed:()=>!!user,silent:()=>!!user?.silent}
 })();

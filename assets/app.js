@@ -1,4 +1,3 @@
-
 "use strict";
 const $=s=>document.querySelector(s),main=$('main'),idList=lessons.map(v=>v.id),get=id=>[...lessons,...exam].find(v=>v.id===id),
 short=['输入与函数','循环与数位','一维数组','二维矩阵','字符串','指针','结构体','递归','动态内存'],
@@ -135,7 +134,7 @@ function progressPage(){
  let done=Object.keys(st.answers).length,stats=[['已读讲义',Object.keys(st.read).length,9],['小测已答',done,36],['编程通过',Object.keys(st.solved).length,13]];
  main.innerHTML=`<div class="narrow stack">${a('home',I('back')+' 复习路线')}
  ${head('学习进度',studyCloud.signed()?'在其他电脑上登录同一账号即可继续。':persist?'访客进度保存在本浏览器 · '+dateText(st.savedAt):'浏览器无法持久保存，建议先导出进度。')}
- ${studyCloud.card()}
+ ${courseNav.tabs()}${studyCloud.card()}
  ${latest()}<section class="panel stack"><div class="statgroup">${stats.map(([name,n,total])=>`<div><small>${name}</small><div><b class="score">${n}</b> / ${total}</div>${meter(n,total)}</div>`).join('')}</div>
  <div class="flex wrap">${a('miss','错题 '+st.wrong.length+' · 待调试 '+Object.keys(st.failed).length,'pill')}${st.practice?b("resumeQuiz('practice')",st.practice.done?'上次小测报告':'继续上次小测','pill'):''}${st.diag?b("resumeQuiz('diag')",st.diag.done?'摸底报告':'继续摸底','pill'):''}${st.attempt?a('exam',active()?'模考计时中':'查看模考','pill'):''}</div></section>
  ${studyCloud.conflicts()}
@@ -391,4 +390,3 @@ s[k] = '\\0';`,'对可写字符数组原地操作，别忘了截断旧尾巴。'
  <div class="note accent">C 源文件用 .c。没有 cin、string、vector、引用参数或函数重载。把下列代码片段放进对应函数，按需包含 stdio.h、string.h、stdlib.h。默认 i 等下标已声明。</div>
  <article class="article panel">${pairs.map(([tag,old,now,extra],i)=>`<section><h2><span class="numtag">${String(i+1).padStart(2,'0')}</span>${tag}</h2><p class="muted small">熟悉的写法　<code>${esc(old)}</code></p>${code(now)}<p>${esc(extra)}</p></section>`).join('')}<div class="flex wrap">${a('solve/io','开始第一题 '+I('arrow'),'btn primary')}${a('guide','查看题源与编译环境')}</div></article></div>`
 }
-

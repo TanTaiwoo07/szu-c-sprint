@@ -19,7 +19,9 @@ async function readBody(request,max){
  return object;
 }
 async function handle(request,env){
- const url=new URL(request.url),action=url.pathname;
+ const url=new URL(request.url);
+ const scoped=url.pathname.match(/^\/v1\/(calc|la)\/(register|login|read|save|logout)$/);
+ const course=scoped?.[1],action=scoped?'/v1/'+scoped[2]:url.pathname;
  const origin=request.headers.get("origin");
  const headers=new Headers({"cache-control":"no-store","vary":"Origin","X-Content-Type-Options":"nosniff","referrer-policy":"no-referrer"});
  if(origin===env.SITE){
@@ -40,6 +42,13 @@ async function handle(request,env){
    const ip=request.headers.get("CF-Connecting-IP")||"unknown";
    const now=Date.now();
    const stmt=(sql,...params)=>env.DB.prepare(sql).bind(...params);
+   async function snapshot(owner,version=-1){
+     if(course){
+       const row=await stmt("SELECT version, updated, CASE WHEN version=? THEN NULL ELSE ciphertext END AS ciphertext FROM math_progress WHERE owner=? AND course=?",version,owner,course).first();
+       return row||{version:0,updated:0,ciphertext:null};
+     }
+     return stmt("SELECT version, updated, CASE WHEN version=? THEN NULL ELSE ciphertext END AS ciphertext FROM students WHERE id=?",version,owner).first()
+   }
    const limited=async (limiter,key)=>!(await limiter.limit({key})).success;
    let actor,ticket;
    if(isAuth){
@@ -69,8 +78,8 @@ async function handle(request,env){
       const created=await stmt("INSERT INTO students(id, verifier, updated) VALUES(?, ?, ?) ON CONFLICT(id) DO NOTHING",id,verifier,now).run();
       if(!created.meta.changes)return fail(409,"taken")
     }
-    const data=await stmt("SELECT version,ciphertext,updated FROM students WHERE id=? AND verifier=?",id,verifier).first();
-    if(!data)return fail(401,"credentials");
+    if(!await stmt("SELECT 1 FROM students WHERE id=? AND verifier=?",id,verifier).first())return fail(401,"credentials");
+    const data=await snapshot(id);
     const token=hex(crypto.getRandomValues(new Uint8Array(32))),expires=now+ttl;
     await env.DB.batch([
       stmt("DELETE FROM sessions WHERE ticket IN (SELECT ticket FROM sessions WHERE expires<=? LIMIT 100)",now),
@@ -79,16 +88,20 @@ async function handle(request,env){
     return send({...data,token,expires})
    }
    if(action==="/v1/read"){
-     const data=await stmt("SELECT version, updated, CASE WHEN version=? THEN NULL ELSE ciphertext END AS ciphertext FROM students WHERE id=?",Number.isSafeInteger(body.version)?body.version:-1,actor).first();
+     const data=await snapshot(actor,Number.isSafeInteger(body.version)?body.version:-1);
      return data?send(data):fail(401,"session")
    }
    const {version,ciphertext}=body;
    if(!Number.isSafeInteger(version)||version<0||typeof ciphertext!=="string"||ciphertext.length<40||ciphertext.length%4!==0)return fail(400,"data");
    if(ciphertext.length>LIMIT)return fail(413,"size");
    if(/[^a-zA-Z0-9+/=]/.test(ciphertext))return fail(400,"data");
-   const changed=await stmt("UPDATE students SET ciphertext=?,version=version+1,updated=? WHERE id=? AND version=?",ciphertext,now,actor,version).run();
+   const changed=await (course
+     ? version===0
+       ? stmt("INSERT INTO math_progress(owner,course,version,ciphertext,updated) VALUES(?,?,1,?,?) ON CONFLICT(owner,course) DO NOTHING",actor,course,ciphertext,now)
+       : stmt("UPDATE math_progress SET ciphertext=?,version=version+1,updated=? WHERE owner=? AND course=? AND version=?",ciphertext,now,actor,course,version)
+     : stmt("UPDATE students SET ciphertext=?,version=version+1,updated=? WHERE id=? AND version=?",ciphertext,now,actor,version)).run();
    if(changed.meta.changes)return send({version:version+1,updated:now});
-   const current=await stmt("SELECT version,ciphertext,updated FROM students WHERE id=?",actor).first();
+   const current=await snapshot(actor);
    return current?send(current,409):fail(401,"session")
  }catch{return fail(503,"service")}
 }
