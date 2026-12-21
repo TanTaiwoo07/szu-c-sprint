@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 128" role="img" aria-label="标出曲线下面积的积分黑板">
+  <g stroke="#232d2a" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#1c795c" opacity=".16" stroke="none" d="m14 114 87-12 56 11-97 10Z"/>
+    <path d="m35 89-6 24h9l6-23m61 2 8 22h9l-9-33m1 4 22 24h10l-21-31" fill="#7fc1a2"/>
+    <g transform="rotate(-6 81 62)">
+      <rect x="25" y="20" width="118" height="78" rx="7" fill="#519276"/>
+      <rect x="20" y="16" width="118" height="78" rx="7" fill="#a7e3bc"/>
+      <path fill="#21463c" d="M27 23h104v64H27z"/>
+      <path stroke="#bcead0" opacity=".21" stroke-width="1" d="M38 24v62m13-62v62m13-62v62m13-62v62m13-62v62m13-62v62m13-62v62M28 36h102M28 49h102M28 62h102M28 75h102"/>
+      <path d="M63 48C76 28 87 57 105 49V74H63Z" fill="#f69a4c" fill-opacity=".83" stroke="none"/>
+      <path d="m65 57 7-13m-7 27 14-26m-7 28 13-24m-5 24 12-22m-4 22 12-22m-4 22 8-15" stroke="#ffcf83" stroke-width="1.65"/>
+      <path fill="none" d="M63 48v26m42-25v25" stroke="#ffe2af" stroke-width="1.55"/>
+      <path fill="none" d="M34 74h88l-4-3m4 3-4 3m-76 4V31l-3 4m3-4 3 4" stroke="#fffde4" stroke-width="1.85"/>
+      <path fill="none" d="M34 80c15-2 17-14 29-32C76 28 87 57 105 49c7-3 12-11 15-19" stroke="#a3efca" stroke-width="3.3"/>
+      <g fill="#ff7944" stroke="#fff4de" stroke-width="1.35">
+        <circle cx="63" cy="48" r="2.7"/>
+        <circle cx="105" cy="49" r="2.7"/>
+      </g>
+      <path d="M27 19h55" stroke="#e2ffdf" stroke-width="1.75"/>
+      <rect x="18" y="90" width="123" height="7" rx="2" fill="#d7f5cf"/>
+      <rect x="81" y="84" width="22" height="6" rx="1" fill="#fff8e4" stroke-width="1.75"/>
+      <rect x="105" y="84" width="11" height="6" rx="1" fill="#ff9260" stroke-width="1.75"/>
+    </g>
+    <g transform="translate(52 109) rotate(7)">
+      <path d="M0 0h51q6 4 0 8H0l-11-4Z" fill="#ff9054"/>
+      <path d="m0 0-11 4L0 8l3-4Z" fill="#fff5cf"/>
+      <path d="M41 0h5v8h-5z" fill="#fff6da" stroke-width="1.4"/>
+    </g>
+    <path d="M19 19 12 11m17 6-2-11M145 35l11-7m-10 16 10-2" fill="none"/>
+    <path fill="#ff9c5c" d="M17 50q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11Z"/>
+    <path fill="#fff4b0" d="M148 57q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7Z" stroke-width="1.85"/>
+  </g>
+</svg>

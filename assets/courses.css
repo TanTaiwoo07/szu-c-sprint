@@ -79,3 +79,16 @@ header .bar>.status{margin-left:0;white-space:nowrap}
   html[data-course="la"] header .bar nav a{font-size:12px}
 }
 [data-subject=ielts] span{background:#e0e9ff;color:#2551b2;font-size:15px}
+
+header .hub-link{display:flex;align-items:center;font-size:13px;font-weight:650;white-space:nowrap;gap:6px;color:#45564b;padding:6px 12px 6px 0;border-right:1px solid #d4dbd3}
+header .hub-link:hover{color:#c44817}
+@media(max-width:1280px){.hub-link span{display:none}}
+@media(min-width:1101px) and (max-width:1240px){
+ header .bar{gap:14px}header .bar nav{gap:14px}header .bar nav a{font-size:14px}
+}
+@media(max-width:620px){
+ header .hub-link{padding:6px 6px 6px 0}header .bar{column-gap:8px}
+ .course-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ header .bar>.math-status:not(:empty){white-space:nowrap;max-width:72px;font-size:11px}
+}
+@media(max-width:390px){header .bar>.math-status:not(:empty){order:4;width:100%;max-width:none;justify-content:flex-end}}

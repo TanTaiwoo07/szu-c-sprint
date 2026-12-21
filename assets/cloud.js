@@ -2,30 +2,14 @@
 window.studyCloud=(()=>{
  'use strict';
  const {course,name:subject}=courseNav,math=course!=='c';
- const api='https://szu-c-sprint-sync.taiwoo-chen.workers.dev/v1/'+(math?course+'/':'');
- const encode=txt=>new TextEncoder().encode(txt);
- const userId=async name=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',encode('szu-c-sprint:v1:'+name))),b=>b.toString(16).padStart(2,'0')).join('');
+ const {userId,messages,problem,request,readSnapshot}=studyAccount;
+ const call=(...args)=>request(course,...args);
  const equal=(u,v)=>JSON.stringify(u)===JSON.stringify(v);
  const copy=v=>JSON.parse(JSON.stringify(v));
  let user=null,starting=false,mode='login',notice='',serial=0;
 
  const empty=()=>math?mathRules.clean({}):safeProgress({answers:{},read:{},solved:{},failed:{},drafts:{},inputs:{},day:0});
  const hasWork=s=>math?!!(s.savedAt||s.resume||s.exam||Object.keys(s.answers).length||Object.keys(s.read).length):!!(s.resume||s.last||s.day||s.attempt||s.diag||s.practice||s.alternates?.length||[s.answers,s.read,s.drafts,s.inputs,s.failed,s.solved].some(m=>Object.keys(m).length));
- const messages={taken:'用户名已注册，请直接登录或更换用户名。',credentials:'用户名或密码不正确，请重试。',size:'存档超过容量，请精简过长的代码或测试输入后重试。',slow:'操作过于频繁，稍后会重试。',session:'登录已过期，请重新登录。',network:'暂时无法连接云端，请检查网络。',service:'云服务暂时不可用，请稍后重试。',invalid:'进度验证失败，已停止写入。请保留本机备份。'};
- function problem(code){return Object.assign(Error(messages[code]||messages.service),{code})}
- async function call(action,data,account=null,leaving=false){
-   const headers={'Content-Type':'application/json'},body=JSON.stringify(data);
-   if(account)headers.Authorization='Bearer '+account.token;
-   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
-   try{
-    let r=await fetch(api+action,{method:'POST',headers,body,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:controller.signal,keepalive:leaving&&body.length<60000});
-    let v=await r.json();
-    if(action==='save'&&r.status===409&&v.version!=null)return {...v,conflict:true};
-    if(!r.ok)throw problem(v.error);
-    return v
-   }catch(e){if(e instanceof Error&&messages[e.code])throw e;throw problem('network')}
-   finally{clearTimeout(timeout)}
- }
  function title(){
   return !user?'登录同步':user.expired?'登录已过期':user.sending?'同步中…':user.problem||user.dirty?'待同步':'已同步'
  }
@@ -95,9 +79,7 @@ window.studyCloud=(()=>{
   if(!res.version)return null;
   if(!res.ciphertext&&res.version===u.version)return u.base;
   try{
-    const payload=JSON.parse(await vault.open(u.key,res.ciphertext));
-    if(payload.v!==1||(payload.course??'c')!==course||payload.owner!==u.id||payload.revision!==res.version)throw Error();
-    return safeProgress(payload.data)
+    return safeProgress(await readSnapshot(u.key,u.id,course,res))
   }catch{throw problem('invalid')}
  }
  function applyState(next){
@@ -190,6 +172,12 @@ window.studyCloud=(()=>{
    u.flight=task;
    return task
  }
+ // Resolve a dashboard click only after loading the right account and course.
+ function selectPosition(){
+   if(location.hash!=='#continue')return;
+   const dest=course==='ielts'?englishResume(st):st.resume;
+   history.replaceState(null,'','#'+(dest||'home'));
+ }
  async function openAccount(auth,res,guest,restoring=false){
    const id=await userId(auth.name);
    const u={...auth,id,cache:'szu-'+course+'-cache-v1:'+id,turn:0,base:null,version:0,edit:0,updated:0,delay:2500,dirty:false};
@@ -197,8 +185,8 @@ window.studyCloud=(()=>{
    try{stored=await readCache(u)}catch(e){if(e.name==='SecurityError')u.cacheErr=true;else throw problem('invalid')}
    if(stored){u.base=stored.base;u.version=stored.version}
    let next=stored?.state||null;
-   if(restoring&&navigator.onLine&&!stored){
-     try{res=await call('read',{version:0},u)}
+   if(restoring&&navigator.onLine&&(!stored||location.hash==='#continue')){
+     try{res=await call('read',{version:u.version},u)}
      catch(e){
        if(e.code==='session'){await vault.forget();throw e}
        u.problem=messages[e.code]||messages.network;
@@ -219,6 +207,7 @@ window.studyCloud=(()=>{
    u.expiryTimer=setTimeout(()=>expired(u),Math.max(0,u.expires-Date.now()));
    checkpoint(u);header();
    if(restoring){
+     selectPosition();
      u.silent=true;
      try{render()}finally{u.silent=false}
      if(res&&!u.dirty)schedule(u,45000);else sync()
@@ -277,6 +266,8 @@ window.studyCloud=(()=>{
    try{auth=await vault.recall()}catch{}
    if(turn!==serial)return;
    if(auth)try{await openAccount(auth,null,null,true);return}catch{notice='登录过期或缓存无法读取，请重新登录。'}
+   if(notice&&location.hash==='#continue')history.replaceState(null,'','#progress');
+   else selectPosition();
    render();header()
  }
  function changed(){if(user&&!user.silent)change()}

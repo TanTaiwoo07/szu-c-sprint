@@ -171,13 +171,25 @@ function nav(){
  studyCloud.header();
  let x=$('nav .active');if(x)x.parentElement.scrollLeft=x.offsetLeft-25
 }
+const extraRoute=/^(?:peel|diag|vocab(?:\/(?:listen|cards|links|wrong))?)$/;
+function englishResume(o){
+ if(o.resume)return o.resume;
+ const run=o.vocab?.run;
+ return run&&!run.done?'vocab/'+run.mode:o.last||(o.diag&&!o.diag.done?'diag':'')
+}
+function practicePath(){
+ if(idx!==null&&banks[route])return path;
+ const fragment=location.hash.slice(1);
+ return extraRoute.test(fragment)?fragment:route==='vocab'?'vocab':''
+}
 function render(){
  bindProgress();
  vocab.leave();stopRec();$$('audio').forEach(a=>{a.ontimeupdate=null;a.pause()});boot++;focusTimer=null;nowSet=null;
  const [r,x,y]=location.hash.slice(1).split('/');
  route=Object.hasOwn(names,r)||['peel','diag','progress'].includes(r)?r:'home';idx=banks[route]&&/^\d+$/.test(x)&&+x<banks[route].length?+x:null;part=/^[012]$/.test(y)?+y:0;
  path=route+(idx!==null?'/'+idx+(route=='s'?'/'+part:''):'');
- if(idx!==null&&!studyCloud.silent()&&st.last!==path){st.last=path;save()}
+ const here=practicePath();
+ if(here&&!studyCloud.silent()&&st.resume!==here)save();
  main.className='frame'+(idx!==null?' lab':'');nav();
  if(route==='progress')cloudPage();else if(route=='home')home();else if(route=='vocab')vocab.show(x);
  else if(route=='diag')diag();else if(route=='tips')tips();else if(route=='review')review();else if(route=='peel')peel();
@@ -198,7 +210,7 @@ function dayBlock(){
 }
 function home(){
  let n=tasks.filter(k=>st.done[k]).length;
- main.innerHTML=`<section class="hero"><div><div class="eyebrow">IELTS ACADEMIC　/　学术类</div><h1>雅思<span class="stroke">期末速通</span></h1><p>先练小作文、阅读、听力和口语，再攻大作文。</p><div class="flex actions">${a(st.last||'t1/0',(st.last?'继续上次练习':'开始小作文')+' '+I('arrow'),'btn orange')}${a('diag',(st.diag?.done?'查看摸底结果':'10 题摸底')+' '+I('up'))}</div></div><div class="art">${art}</div></section>
+ main.innerHTML=`<section class="hero"><div><div class="eyebrow">IELTS ACADEMIC　/　学术类</div><h1>雅思<span class="stroke">期末速通</span></h1><p>先练小作文、阅读、听力和口语，再攻大作文。</p><div class="flex actions">${a(englishResume(st)||'t1/0',(englishResume(st)?'继续上次练习':'开始小作文')+' '+I('arrow'),'btn orange')}${a('diag',(st.diag?.done?'查看摸底结果':'10 题摸底')+' '+I('up'))}</div></div><div class="art">${art}</div></section>
  <div class="homegrid"><div><div class="spread"><h2>三天复习路线</h2><div class="flex"><span class="small muted">期末练习</span><b class="count">${n} / ${tasks.length}</b>${meter(n,tasks.length)}</div></div><div id="day">${dayBlock()}</div></div><div class="stack"><section class="panel quick shadow" id="warm"></section><a class="bridge spread vHome" href="#vocab"><div><b>单词表速通 · 8 个单元</b><br><small>查词、成组辨析、翻卡和听写</small></div><span>→</span></a><a class="bridge spread" href="#peel"><div><b>大作文 · PEEL 段落训练</b><br><small>拆解例段，再写自己的四句话</small></div>${I('arrow')}</a></div></div>`;
  warm(0)
 }
@@ -620,7 +632,7 @@ document.addEventListener('play',e=>{if(e.target.tagName=='AUDIO')$$('audio').fo
   if(!x&&db.run&&!db.run.done&&db.run.mode!=='links')tab='index';
   screen()
  }
- function switchTab(s){stop();tab=s;history.replaceState(null,'','#vocab'+(s==='index'?'':'/'+s));screen()}
+ function switchTab(s){stop();tab=s;history.replaceState(null,'','#vocab'+(s==='index'?'':'/'+s));save();screen()}
  function screen(){
   query();main.className='frame vPage';
   main.innerHTML=`<div class="vTop"><div><div class="eyebrow">COMPLETE IELTS　/　BANDS 6.5–7.5</div><h1>单词表速通</h1></div><div id="vStats">${stats()}</div></div>
@@ -950,6 +962,7 @@ function safeProgress(input){
  for(const a of arrayOf(x.alternates).slice(0,20)){
   const id=stringOf(a?.id,100),code=stringOf(a?.code,32768);if(id&&code)o.alternates.push({id,code})
  }
+ o.resume=typeof x.resume==='string'&&(x.resume===o.last||extraRoute.test(x.resume))?x.resume:'';
  if(!o.savedAt&&(o.day||o.last||o.diag||o.vocab.run||o.vocab.history.length||o.alternates.length||
    ['ans','graded','wrong','done','draft','notes','tick','timers','high','spoken','plans'].some(k=>Object.keys(o[k]).length)||
    ['star','known','weak','err','log','answers'].some(k=>Object.keys(o.vocab[k]).length)))o.savedAt=1;
@@ -969,7 +982,7 @@ function mergeStudy(base,local,remote){
   return out
  }
  const o={savedAt:Math.max(l.savedAt,r.savedAt),ans:{}};
- for(const f of ['day','last','diag'])o[f]=pick(b[f],l[f],r[f]);
+ for(const f of ['day','last','resume','diag'])o[f]=pick(b[f],l[f],r[f]);
  for(const f of ['graded','wrong','done','draft','notes','tick','timers','high','spoken','plans'])
   o[f]=map(b[f],l[f],r[f],({draft:'作文',notes:'笔记',plans:'PEEL'})[f]);
  for(const k of new Set([...Object.keys(l.ans),...Object.keys(r.ans)])){
@@ -1007,6 +1020,8 @@ function loadProgress(){
 }
 function save(){
  if(!ready||studyCloud.silent())return;
+ const here=practicePath();
+ if(here){st.resume=here;if(idx!==null&&banks[route])st.last=here}
  st.savedAt=Date.now();
  if(studyCloud.signed()){studyCloud.changed();return}
  const {vocab:dict,...general}=st;
@@ -1062,7 +1077,7 @@ function cloudPage(){
   head('学习进度',has?'在其他设备登录同一账号后可继续练习。':persist?'访客练习保存在当前浏览器。':'本机存储不可用，请及时导出记录。')+
   (window.courseNav?courseNav.tabs():'')+studyCloud.card()+
   '<section class="panel stack"><div class="course-metrics">'+metrics.map(([label,n])=>'<div><small>'+label+'</small><b>'+n+'</b></div>').join('')+'</div>'+
-  '<div class="flex wrap">'+a(st.last||'home','继续学习 '+I('arrow'),'btn primary sm')+
+  '<div class="flex wrap">'+a(englishResume(st)||'home','继续学习 '+I('arrow'),'btn primary sm')+
   a('review','打开复盘本','btn sm')+a('vocab/wrong','复习错词','btn sm')+
   (v.run&&!v.run.done?a('vocab/'+v.run.mode,v.run.mode==='listen'?'继续听写':'继续翻卡','btn sm'):'')+'</div>'+
   '<p class="small muted">登录后会同步答题进度、草稿、笔记、词表收藏、熟悉度和听写记录。口语录音仅留在当前页面，刷新或切换账号前请先下载。</p></section>'+

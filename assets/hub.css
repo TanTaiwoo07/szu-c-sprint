@@ -1,0 +1,129 @@
+:root{
+ --ink:#202925;--muted:#626b64;--paper:#faf9f4;
+ color:var(--ink);background:var(--paper);font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px;
+ -webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;padding:0;background:transparent;font-weight:620}
+button:disabled{cursor:wait;opacity:.7}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #277959;outline-offset:4px}
+a,button,input{-webkit-tap-highlight-color:transparent}
+svg{flex-shrink:0;vertical-align:middle}
+.shell{width:min(1090px,90%);margin:auto}
+header{background:#fffefa;border-bottom:1px solid #d9ddd5}
+.top,.brand,#identity,.dark,.person,.synced,footer,.intro,#calendar,.card-main,.card-footer,.from,.card-footer strong,#welcome a{display:flex;align-items:center}
+.top,.intro,.card-footer,footer{justify-content:space-between}
+.top{min-height:77px;gap:18px}
+.brand{gap:11px;font-size:21px;font-weight:820;letter-spacing:-.65px;white-space:nowrap}
+#identity{gap:22px;min-width:0}
+#identity>*{white-space:nowrap}
+.local,#sign-out,.synced{font-size:14px;color:#59645b}
+.synced{gap:7px;color:#225e46}
+.synced:hover,#sign-out:hover,footer button:hover{text-decoration:underline}
+.dark{padding:11px 19px;background:var(--ink);color:#fffef7;gap:14px;border-radius:12px;font-size:15px;justify-content:center;min-height:44px}
+.dark:hover{background:#344a3d}
+.person{font-weight:680;gap:9px;font-size:15px}
+[data-account]{max-width:18ch;text-overflow:ellipsis;overflow:hidden}
+.avatar{display:grid;place-content:center;width:32px;height:32px;border-radius:100%;background:#ffdaa5;color:#49331b;border:1.5px solid var(--ink);font-weight:800}
+.intro{margin:41px 0 29px;gap:12px}
+h1{width:max-content;font-size:clamp(34px,3.2vw,43px);font-weight:840;letter-spacing:-1.9px;position:relative;line-height:1.22}
+h1 svg{position:absolute;width:64%;bottom:-8px;right:-4px;transform:rotate(-1deg)}
+#welcome{color:var(--muted);font-size:15px;margin-top:19px;line-height:1.6;min-height:25px}
+#welcome a{display:inline-flex;color:var(--ink);font-weight:650;gap:8px;margin-left:6px}
+#welcome a:hover{text-decoration:underline}
+#calendar{gap:15px;color:var(--muted);font-size:13px;flex-shrink:0}
+#calendar strong{display:block;color:var(--ink);font-size:19px;margin-top:3px}
+.date-icon{width:52px;height:54px;border:2px solid var(--ink);border-radius:9px;position:relative;transform:rotate(5deg);background:#fffef9;text-align:center;box-shadow:2px 2px 0 var(--ink);margin-top:3px}
+.date-icon i{display:block;height:14px;border-radius:6px 6px 0 0;background:#ff8651;border-bottom:2px solid var(--ink)}
+.date-icon i:before,.date-icon i:after{content:"";width:3px;height:11px;position:absolute;left:9px;top:-6px;background:#fffef9;border:2px solid var(--ink);border-radius:5px}
+.date-icon i:after{left:auto;right:9px}
+.date-icon b{font-size:23px;line-height:35px;font-weight:810;letter-spacing:-.7px}
+#notice{background:#fff3de;border-radius:10px;font-size:14px;padding:12px 16px;margin:0 0 20px}
+#courses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+#tile-c{--tint:#ffeddd;--bar:#ec7838}
+#tile-calc{--tint:#e3f3ea;--bar:#298264}
+#tile-la{--tint:#eeebfb;--bar:#8364cb}
+#tile-ielts{--tint:#fff3cd;--bar:#d49017}
+.card{
+ display:block;padding:25px 27px 0;border:1.8px solid var(--ink);background:var(--tint);border-radius:21px;box-shadow:3px 4px 0 var(--ink);
+ transition:box-shadow .16s ease,transform .16s ease
+}
+.card-main{gap:16px;justify-content:space-between;padding-bottom:22px}
+.description{min-width:0;flex:1}
+h2{font-size:26px;line-height:1.32;letter-spacing:-.8px;font-weight:790}
+.english{font-size:12px;vertical-align:middle;display:inline-block;letter-spacing:1px;color:#735416;padding:3px 7px;border-radius:6px;border:1px solid #b5964d;margin-left:11px}
+.art{width:36%;max-width:172px;height:auto;transform:rotate(-2deg);transition:transform .2s}
+#tile-calc .art,#tile-ielts .art{transform:rotate(2deg)}
+.numbers{margin-top:18px;gap:9px;display:grid;min-height:78px;align-content:center}
+.metric{display:grid;grid-template-columns:max-content minmax(36px,1fr) 64px;align-items:center;gap:12px;font-size:14px;color:#43504a;line-height:20px;font-weight:510}
+.track{height:7px;background:#192c261c;border-radius:10px;overflow:hidden}
+.track i{height:100%;display:block;background:var(--bar);border-radius:inherit}
+.track i:not([style="width:0%"]){min-width:3px}
+.counts{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#4f5a54}
+.counts b{color:var(--ink);font-weight:740;font-size:16px}
+.card-footer{gap:10px;min-height:58px;border-top:1px dashed #26332e50}
+.from{gap:7px;color:#505953;min-width:0;font-size:14px}
+.from span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.card-footer strong{font-size:15px;gap:9px;white-space:nowrap;font-weight:730}
+.card-footer strong svg{transition:transform .18s}
+.placeholder{font-size:14px;color:var(--muted)}
+@media(hover:hover){
+ .card:hover{transform:translate(-1px,-3px);box-shadow:4px 7px 0 var(--ink)}
+ .card:hover strong svg{transform:translateX(4px)}
+ .card:hover .art{transform:rotate(0) scale(1.03)}
+}
+.card:active{transform:translate(2px,2px);box-shadow:1px 2px 0 var(--ink)}
+footer.shell{padding:26px 0 30px;color:#67716a;font-size:13px}
+footer button{font-weight:550}
+dialog{border:2px solid var(--ink);border-radius:21px;box-shadow:5px 6px 0 var(--ink);width:min(90vw,435px);padding:31px;background:#fffefa;color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#172b2455;backdrop-filter:blur(3px)}
+.close{font-weight:400;position:absolute;right:16px;top:16px;border-radius:50%;font-size:25px;width:35px;height:35px;line-height:1;background:#eeefe9}
+dialog h2{font-size:25px}
+dialog p{color:#546159;font-size:15px;line-height:1.7;margin:12px 0 0}
+form{display:grid;gap:15px;margin-top:21px}
+label{font-size:14px;font-weight:650}
+input{display:block;width:100%;border-radius:10px;padding:12px;border:1px solid #b9c1b8;background:white;margin-top:6px;font-size:16px;font-weight:400}
+#cloud-submit{padding:14px}
+#change-mode{margin:19px auto 0;font-size:14px;color:#286048;display:block}
+#cloud-error,form small{font-size:14px;line-height:1.55;color:#984721}
+@media(max-width:1050px){
+ .shell{width:93%}.card{padding:21px 20px 0}.card-main{gap:13px}.metric{gap:7px;grid-template-columns:max-content minmax(20px,1fr) 55px;font-size:13px}
+ .card-footer strong{font-size:14px}.from{font-size:13px}
+ #courses{gap:20px}h2{font-size:23px}.art{width:34%}
+}
+@media(max-width:800px){
+ .shell{width:90%;max-width:580px}.top{min-height:67px}.brand{font-size:18px;gap:7px}.brand img{width:36px;height:36px}
+ #courses{grid-template-columns:minmax(0,1fr);gap:20px}
+ .intro{margin:29px 0 23px}.art{width:36%}
+ #identity{gap:12px}.dark{padding:9px 13px;border-radius:10px;gap:7px;font-size:14px;min-height:40px}
+ #welcome{font-size:14px;margin-top:15px}#calendar{display:none}
+ .numbers{margin-top:13px;gap:6px;min-height:72px}
+ .card-main{padding-bottom:17px}.card-footer{min-height:49px}
+ .metric{font-size:14px;gap:9px}.local{display:none}
+ .card{padding:19px 21px 0;border-radius:18px}
+}
+@media(max-width:600px){
+ .top{gap:6px}#identity{gap:9px}.avatar{display:none}.synced span{display:none}
+ [data-account]{max-width:10ch;font-size:13px}#sign-out{font-size:12px}
+ .synced{min-height:38px}.synced svg{width:17px}
+ h1{font-size:31px}
+ #welcome a{display:flex;max-width:max-content;margin-left:0}
+ .metric{font-size:12.5px;gap:8px;grid-template-columns:max-content minmax(20px,1fr) 51px}
+ .counts{font-size:12px}.counts b{font-size:14px}
+ .card{padding:18px 18px 0}.art{width:35%}.card-main{gap:9px}
+ .from{font-size:12.5px;gap:4px}.card-footer strong{gap:4px;font-size:14px}
+ h2{font-size:22px}.card-footer{min-height:48px}
+ .english{margin-left:7px;font-size:10px}.track{height:6px}
+ footer.shell{font-size:12px}.card-footer strong svg{width:16px}
+}
+@media(max-width:380px){
+ #identity{gap:6px}[data-account]{max-width:7ch}
+ .shell{width:92%}.brand{font-size:16px;gap:4px}.brand img{width:31px;height:31px}
+ .card{padding:15px 13px 0}.card-main{gap:6px}
+ .metric{gap:5px}.art{width:32%}h2{font-size:20px}
+ dialog{padding:23px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

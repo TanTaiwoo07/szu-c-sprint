@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 128" role="img" aria-label="显示代码的复古台式电脑">
+  <g stroke="#232d2a" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#94412c" opacity=".16" stroke="none" d="m10 105 88 18 60-15-71-17Z"/>
+    <path fill="none" d="M16 52 9 49m11-6L10 34m16 3-4-8"/>
+    <path fill="#ff813f" d="M36 23 63 9q4-2 10-1l58 7q8 1 8 9v46q0 5-5 8l-28 15Z"/>
+    <path fill="#ffb37a" d="m106 36 31-17q-2-3-6-4L73 8q-6-1-10 1L36 23Z"/>
+    <path fill="#d45722" d="m136 70-27 13-1 7 24-13q5-3 4-7" stroke="none"/>
+    <path d="m118 40 13-7m-13 13 13-7m-13 13 13-7m-13 13 13-7" stroke-width="2"/>
+    <g transform="matrix(1 .12 0 1 31 21)">
+      <rect x="6" y="57" width="67" height="10" rx="3" fill="#484942"/>
+      <rect x="0" y="0" width="79" height="61" rx="7" fill="#ff985b"/>
+      <path d="M4 22V8q0-4 5-4h28" fill="none" stroke="#ffddad"/>
+      <rect x="8" y="8" width="62" height="38" rx="6" fill="#223b31"/>
+      <path d="M12 20v-3q0-5 5-5h10" fill="none" stroke="#688875" stroke-width="2"/>
+      <path d="m27 21-6 5 6 5m19-10 6 5-6 5m-6-14-7 18" fill="none" stroke="#beffd9" stroke-width="3"/>
+      <path d="M54 35h7" stroke="#ffcc77" stroke-width="3"/>
+      <path d="M10 53h17m21 0h10" stroke-width="3"/>
+      <circle cx="66" cy="53" r="2.4" stroke-width="1.65" fill="#e5ffb6"/>
+    </g>
+    <path d="M128 78c31 3 16 15 1 16-14 1-15 6-7 10" fill="none"/>
+    <path fill="#fff2d6" d="M120 107c4-6 14-8 18-2 5 8-10 15-18 10q-4-3 0-8Z"/>
+    <path d="M123 105q7 0 9 5m-5-3 4-4" fill="none" stroke-width="1.7"/>
+    <path d="m15 100 23-13 77 10v6l-23 16-77-12Z" fill="#f28045"/>
+    <path d="m15 100 23-13 77 10-23 15Z" fill="#ffe5bb"/>
+    <path d="m92 112v7" fill="none"/>
+    <g stroke-width="2" fill="none">
+      <path d="m39 92 4 .5m5 .7 4 .5m5 .7 4 .5m5 .7 4 .5m5 .7 4 .5m5 .7 4 .5m5 .7 4 .5M32 96l4 .5m5 .7 4 .5m5 .7 4 .5m5 .7 4 .5m5 .7 4 .5m5 .7 4 .5m5 .7 4 .5M43 102l32 4.6"/>
+    </g>
+    <path fill="#ffac36" d="M148 56q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10Z"/>
+    <path fill="#fff2c3" stroke-width="1.8" d="M17 68q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7Z"/>
+  </g>
+</svg>

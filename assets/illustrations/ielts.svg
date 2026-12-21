@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 128" role="img" aria-label="书本、耳机与声波">
+  <g stroke="#232d2a" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#b27415" opacity=".17" stroke="none" d="M12 103 43 89l113 17-32 17-99-9Z"/>
+    <g transform="rotate(5 81 96)">
+      <path fill="#ff884d" d="M20 93h113v21H20q-10-10 0-21Z"/>
+      <path fill="#fff4d5" d="M27 97h107v13H27q-7-6 0-13Z"/>
+      <path d="M61 104h70m-102 0h12" stroke-width="1.35" stroke="#8c7351"/>
+      <path d="M45 97v23l6-5 6 5V97Z" fill="#ffce4f"/>
+      <path d="M22 93h109l14-12-105-6Z" fill="#f7b574"/>
+    </g>
+    <g transform="rotate(-5 90 81)">
+      <path d="M34 75h106q10 10 0 21H34Z" fill="#f0b143"/>
+      <path d="M34 75 53 64l92 3 1 20-6 9q9-11 0-21Z" fill="#c88a30"/>
+      <path d="M36 78.5h94q7 7 0 14H36Z" fill="#fffce9" stroke-width="1.9"/>
+      <path d="M34 75 53 64h86q5 0 6 3l-5 8Z" fill="#ffe090"/>
+      <path d="M42 85h50m5 0h15" stroke-width="1.35" stroke="#97825f"/>
+    </g>
+    <g transform="rotate(-7 78 47)">
+      <path fill="#966529" d="M35 60C23-6 120-13 125 45l-1 17-12-2c9-55-70-60-65-1Z"/>
+      <path fill="#ffca50" d="M30 58C20-5 112-11 119 43l1 15-11-1C114 3 35 6 41 57Z"/>
+      <path fill="none" stroke="#fff4c1" stroke-width="2.8" d="M36 36Q45 10 76 12"/>
+      <path fill="none" d="m31 41 9 2m69-3 10-2"/>
+      <g transform="rotate(-13 39 63)">
+        <rect x="19" y="48" width="27" height="33" rx="13" fill="#ffce51"/>
+        <rect x="32" y="43" width="17" height="43" rx="8" fill="#303934"/>
+        <path d="M38 51v27" stroke="#758076" stroke-width="2.8"/>
+        <path d="M24 58q1-4 5-5" fill="none" stroke="#fff7ce"/>
+      </g>
+      <g transform="rotate(18 113 61)">
+        <rect x="98" y="42" width="21" height="45" rx="10" fill="#303934"/>
+        <path d="M104 53v22" stroke="#737e77" stroke-width="3"/>
+        <path fill="#dc8732" d="M122 46h6q14 0 14 18t-14 19h-6q-11 0-11-19t11-18Z"/>
+        <ellipse cx="130" cy="64.5" rx="13.5" ry="18.5" fill="#ffcf51"/>
+        <path d="M121 60q1-6 6-8" fill="none" stroke="#fff1bb"/>
+        <path d="M127 63v6m4-10v12m4-9v6" stroke-width="1.9"/>
+      </g>
+    </g>
+    <g fill="none" stroke-width="3.4">
+      <path d="M62 51v5m7-11v15m14-15v14m7-10v6"/>
+      <path d="M76 39v22" stroke="#f48240"/>
+    </g>
+    <path d="M132 25 139 14m1 18 10-7m-8 16 12-2m-135 8-9-4m9 13-7 1" fill="none"/>
+    <path d="M25 12q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10Z" fill="#ff965d"/>
+    <path d="M149 81q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7Z" fill="#fff2ac" stroke-width="1.85"/>
+  </g>
+</svg>

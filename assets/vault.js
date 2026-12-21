@@ -50,9 +50,9 @@
     return new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(plain);
   }
   const scope = document.documentElement.dataset.course;
-  const label = ns + ':progress' + (scope && scope !== 'c' ? ':' + scope : '');
-  const seal = (key, text) => encrypt(key, text, label);
-  const open = (key, encoded) => decrypt(key, encoded, label);
+  const labelFor = subject => ns + ':progress' + (subject && subject !== 'c' ? ':' + subject : '');
+  const seal = (key, text) => encrypt(key, text, labelFor(scope));
+  const open = (key, encoded, subject=scope) => decrypt(key, encoded, labelFor(subject));
 
   // Persist only a random per-tab handle in sessionStorage. The database uses
   // its digest. Session decryption also requires the original handle as AAD.

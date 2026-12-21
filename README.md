@@ -1,11 +1,13 @@
 # 深大期末速通 · 四科自习室
 
+[打开统一首页](https://tantaiwoo07.github.io/szu-c-sprint/) 在这里登录一次就能看到四门课的进度。点课程卡片回到上一次练习，点课程左上角的「首页」返回总览。
+
 | 课程 | 在线练习 | 复习资料 |
 | --- | --- | --- |
-| [C 语言](https://tantaiwoo07.github.io/szu-c-sprint/) | 程序设计、指针推演、浏览器编译和模考 | [考前速查](./cheatsheet.pdf) |
+| [C 语言](https://tantaiwoo07.github.io/szu-c-sprint/c/) | 程序设计、指针推演、浏览器编译和模考 | [考前速查](./cheatsheet.pdf) |
 | [高数 A(1)](https://tantaiwoo07.github.io/szu-c-sprint/calc/) | 12 个专题、交互图解、24 道大题和模考 | [考前速查](./calc/cheatsheet.pdf) · [模拟卷](./calc/mock.pdf) |
 | [线性代数](https://tantaiwoo07.github.io/szu-c-sprint/la/) | 13 个专题、矩阵推演、8 套共 165 道历年题和模考 | [考前速查](./la/cheatsheet.pdf) · [模拟卷](./la/mock.pdf) · [六题对练](./la/practice.pdf) |
-| [雅思](https://tantaiwoo07.github.io/szu-c-sprint/ielts/) | 听说读写、翻卡、316 条听写与 86 组辨析 | [单词表速通](./ielts/#vocab) · [关联记忆](./ielts/#vocab/links) · [Cloudflare 入口](https://szu-ielts-sprint.taiwoo-chen.workers.dev/#vocab) |
+| [大学英语 · 雅思](https://tantaiwoo07.github.io/szu-c-sprint/ielts/) | 听说读写、翻卡、316 条听写与 86 组辨析 | [单词表速通](./ielts/#vocab) · [关联记忆](./ielts/#vocab/links) · [Cloudflare 入口](https://szu-ielts-sprint.taiwoo-chen.workers.dev/#vocab) |
 
 以上为个人复习资料。线代按卷整理题干和解析，公开版未附带原始扫描件。复习安排与模拟卷均为自测设计。
 
@@ -15,7 +17,7 @@
 
 四个网址使用同一套账号。已有 C 语言账号可直接登录。点击左上角「换课」，在同一标签页内切换即可保持登录。每门课单独记录上次位置、答题、草稿和模考。访客模式保留本浏览器的独立记录，首次合并只处理当前一门课。请在公用电脑上退出账号。
 
-- [登录云同步](https://tantaiwoo07.github.io/szu-c-sprint/#progress)。首次使用点「注册账号」，使用本站独立用户名和至少 12 个字符的密码。在自己的电脑上可勾选合并访客进度。换电脑时用相同账号登录，点「继续学习」。
+- [登录统一首页](https://tantaiwoo07.github.io/szu-c-sprint/)，点击「登录同步」。首次使用点「注册账号」，使用本站独立用户名和至少 12 个字符的密码。在自己的电脑上可勾选合并访客进度。换电脑时用相同账号登录，点击课程卡片。首页显示账号进度，访客记录独立保留在当前浏览器。合并访客进度请在对应课程的「登录同步」页操作。
 - 答题、模考、错题、草稿和测试输入会自动同步。离开前确认右上角显示「已同步」。公用电脑请退出账号，并注意合并过的访客记录仍会保留在本机。登录状态仅在当前标签页有效，最长 24 小时。
 - 如果断网，已经打开的页面会暂存登录用户的改动，恢复联网后重试。两边同时改了同一道题时，在「学习进度」查看其他版本的草稿，最多保留 20 份。
 - 登录密码用于在浏览器派生登录凭据和存档密钥。本站无法通过邮箱重置密码或找回已加密进度，请保存好独立密码。导出的 JSON 文件是明文，请自己保管。
@@ -26,7 +28,7 @@
 
 ### 从哪里开始
 
-- [先做 8 题摸底](https://tantaiwoo07.github.io/szu-c-sprint/)，再按错题选择讲义。时间紧可看 [两小时快练](https://tantaiwoo07.github.io/szu-c-sprint/#bridge)。
+- [先做 8 题摸底](https://tantaiwoo07.github.io/szu-c-sprint/c/)，再按错题选择讲义。时间紧可看 [两小时快练](https://tantaiwoo07.github.io/szu-c-sprint/#bridge)。
 - 9 个专题共 36 道小测、9 道编程练习。另有 75 分钟模拟卷 4 题。共 68 组本地测试。
 ## 运行方式
 
@@ -35,6 +37,9 @@
 C 语言网页首次运行程序时从本站加载约 25.6 MB 编译器文件。Clang C11 和 WASI 程序都在浏览器 Worker 中运行。运行时无需把程序发往评测服务器。登录账号后，含代码和输入的进度会加密同步至 Cloudflare D1。每组测试运行上限 3 秒，输出上限 64 KiB。输出比对无法检查算法限制或内存释放，编译选项可能与学校平台不同。
 
 ## 目录
+
+- 根目录为统一首页。C 语言位于 `c/`，旧书签由 `assets/legacy.js` 转到同一题目。首页通过 `assets/account.js` 并行读取四个独立存档，核对课程、账号和版本后在浏览器内解密。首页只读进度，课程内完成保存与冲突合并。
+- `assets/overview.js` 统计已读专题、已答小测、编程通过、真题掌握等独立指标。英语练习包含听说读写 38 项，词条和辨析单独统计。各课程使用 `#continue` 从本地或云端有效存档定位到当前练习，首页无需在网址中写入账号或草稿。
 
 - `calc/`、`la/` 为两个数学站点，`assets/math-rules.js` 校验两门课程的进度，`assets/math-sync.js` 合并学习记录。公式由 KaTeX 排版，许可见 `assets/katex.min.js` 文件头。
 - `assets/courses.js` 负责课程切换。`/v1/` 保留原 C 存档接口，`/v1/calc/` 与 `/v1/la/` 通过已登录账号和课程名分别访问 `math_progress`。三科加密时使用不同的附加认证数据。
