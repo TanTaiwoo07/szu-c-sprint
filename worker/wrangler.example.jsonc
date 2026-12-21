@@ -6,6 +6,7 @@
   "compatibility_date": "2026-01-01",
   "vars": {
     "SITE": "https://<YOUR_USERNAME>.github.io",
+    "PAGES_SITE": "https://<YOUR_PROJECT>.pages.dev",
     "IELTS_SITE": "https://<YOUR_STATIC_WORKER>.workers.dev"
   },
   "d1_databases": [

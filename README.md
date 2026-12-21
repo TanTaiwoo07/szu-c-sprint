@@ -1,6 +1,8 @@
 # 深大期末速通 · 四科自习室
 
-[打开统一首页](https://tantaiwoo07.github.io/szu-c-sprint/) 在这里登录一次就能看到四门课的进度。点课程卡片回到上一次练习，点课程左上角的「首页」返回总览。
+[Cloudflare 统一首页](https://szu-sprint.pages.dev/) · [GitHub Pages 统一首页](https://tantaiwoo07.github.io/szu-c-sprint/)
+
+两个入口共用账号和四科云存档。在新网址首次使用时，用已有账号登录。切换前等原页面显示「已同步」。浏览器里的访客记录、离线待上传内容和登录状态分别保存在各自的域名下。点课程卡片回到上一次练习，点课程左上角的「首页」返回总览。
 
 | 课程 | 在线练习 | 复习资料 |
 | --- | --- | --- |
@@ -11,7 +13,7 @@
 
 以上为个人复习资料。线代按卷整理题干和解析，公开版未附带原始扫描件。复习安排与模拟卷均为自测设计。
 
-雅思词表按 Complete IELTS Bands 6.5–7.5 Student’s Book 的 Word lists 分单元整理，配有自编中文解释、英文例句、辨析练习及合成发音。未包含教材扫描件。公开版不提供本机 AI 批改。Cloudflare 入口与 GitHub Pages 独立登录，使用相同账号可同步雅思进度。语音许可见雅思「方法库」。
+雅思词表按 Complete IELTS Bands 6.5–7.5 Student’s Book 的 Word lists 分单元整理，配有自编中文解释、英文例句、辨析练习及合成发音。未包含教材扫描件。公开版不提供本机 AI 批改。原雅思独立入口保留，登录相同账号可同步英语进度。语音许可见雅思「方法库」。
 
 ## 登录与换课
 
@@ -51,6 +53,9 @@ C 语言网页首次运行程序时从本站加载约 25.6 MB 编译器文件。
 
 ## 云同步服务
 
+- Cloudflare Pages 的 [C 语言](https://szu-sprint.pages.dev/c/)、[高数](https://szu-sprint.pages.dev/calc/)、[线代](https://szu-sprint.pages.dev/la/) 和 [大学英语](https://szu-sprint.pages.dev/ielts/) 各自从同一域名加载资源。`/v1/*` 由 Pages Functions 通过服务绑定交给现有同步 Worker。数据库和账号无需复制。
+- GitHub Pages 随 main 分支发布。Cloudflare Pages 使用独立的直接上传项目。前端有更新时，从仓库根目录运行 `python cloudflare/build.py`，再到 `cloudflare/` 目录运行 `npx wrangler pages deploy dist --project-name szu-sprint --branch main`。构建只包含 Git 跟踪的前端文件，配置和服务端源文件不会作为静态资源上传。
+- 自行部署时，请先将 `worker/wrangler.example.jsonc` 中的 `PAGES_SITE` 与 `cloudflare/wrangler.toml` 中的 `PUBLIC_ORIGIN` 设为同一个生产域名，并调整 Pages 项目名和服务绑定。同步 Worker 只需部署一份。
 - `assets/cloud.js` 管理登录、加密缓存、自动同步和重试。`assets/vault.js` 使用浏览器 Web Crypto。`assets/merge.js` 对上次同步版本、本地更改和远端更新进行合并。
 - `worker/worker.mjs` 是 Cloudflare Worker 源码。D1 存放账号标识、验证值、会话摘要和带版本号的密文。写入以版本号为条件，冲突时客户端合并后重试。加密后的存档编码上限为 1,500,000 字节。
 - 自行部署时，用自己的 D1 初始化 `worker/schema.sql`，参考 `worker/wrangler.example.jsonc` 填写 D1 ID、独立 Worker 名称和允许的站点来源。同步修改前端接口地址及 `index.html` 中的连接来源限制。不要提交任何私密配置或存档。

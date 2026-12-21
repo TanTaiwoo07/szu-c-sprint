@@ -25,7 +25,8 @@ async function handle(request,env){
  const progressTable=course==="ielts"?"ielts_progress":"math_progress";
  const origin=request.headers.get("origin");
  const headers=new Headers({"cache-control":"no-store","vary":"Origin","X-Content-Type-Options":"nosniff","referrer-policy":"no-referrer"});
- const sameSite=origin===env.SITE || (course==="ielts" && !!env.IELTS_SITE && origin===env.IELTS_SITE);
+ const sameSite=origin===env.SITE || (!!env.PAGES_SITE && origin===env.PAGES_SITE) ||
+   (course==="ielts" && !!env.IELTS_SITE && origin===env.IELTS_SITE);
  if(sameSite){
   headers.set("Access-Control-Allow-Origin",origin);
   headers.set("Access-Control-Allow-Methods","POST, OPTIONS");

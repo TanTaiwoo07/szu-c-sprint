@@ -1,0 +1,10 @@
+name = "szu-sprint"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "./dist"
+
+[vars]
+PUBLIC_ORIGIN = "https://szu-sprint.pages.dev"
+
+[[services]]
+binding = "SYNC"
+service = "szu-c-sprint-sync"
