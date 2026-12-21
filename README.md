@@ -1,16 +1,19 @@
-# 深大期末速通 · 三科自习室
+# 深大期末速通 · 四科自习室
 
 | 课程 | 在线练习 | 复习资料 |
 | --- | --- | --- |
 | [C 语言](https://tantaiwoo07.github.io/szu-c-sprint/) | 程序设计、指针推演、浏览器编译和模考 | [考前速查](./cheatsheet.pdf) |
 | [高数 A(1)](https://tantaiwoo07.github.io/szu-c-sprint/calc/) | 12 个专题、交互图解、24 道大题和模考 | [考前速查](./calc/cheatsheet.pdf) · [模拟卷](./calc/mock.pdf) |
 | [线性代数](https://tantaiwoo07.github.io/szu-c-sprint/la/) | 13 个专题、矩阵推演、8 套共 165 道历年题和模考 | [考前速查](./la/cheatsheet.pdf) · [模拟卷](./la/mock.pdf) · [六题对练](./la/practice.pdf) |
+| [雅思](https://tantaiwoo07.github.io/szu-c-sprint/ielts/) | 听说读写、翻卡、316 条听写与 86 组辨析 | [单词表速通](./ielts/#vocab) · [关联记忆](./ielts/#vocab/links) · [Cloudflare 入口](https://szu-ielts-sprint.taiwoo-chen.workers.dev/#vocab) |
 
 以上为个人复习资料。线代按卷整理题干和解析，公开版未附带原始扫描件。复习安排与模拟卷均为自测设计。
 
+雅思词表按 Complete IELTS Bands 6.5–7.5 Student’s Book 的 Word lists 分单元整理，配有自编中文解释、英文例句、辨析练习及合成发音。未包含教材扫描件。公开版不提供本机 AI 批改。Cloudflare 入口与 GitHub Pages 独立登录，使用相同账号可同步雅思进度。语音许可见雅思「方法库」。
+
 ## 登录与换课
 
-三个网址使用同一套账号。已有 C 语言账号可直接登录。点击左上角「换课」，在同一标签页内切换即可保持登录。每门课单独记录上次位置、答题、草稿和模考。访客模式保留本浏览器的独立记录，首次合并只处理当前一门课。请在公用电脑上退出账号。
+四个网址使用同一套账号。已有 C 语言账号可直接登录。点击左上角「换课」，在同一标签页内切换即可保持登录。每门课单独记录上次位置、答题、草稿和模考。访客模式保留本浏览器的独立记录，首次合并只处理当前一门课。请在公用电脑上退出账号。
 
 - [登录云同步](https://tantaiwoo07.github.io/szu-c-sprint/#progress)。首次使用点「注册账号」，使用本站独立用户名和至少 12 个字符的密码。在自己的电脑上可勾选合并访客进度。换电脑时用相同账号登录，点「继续学习」。
 - 答题、模考、错题、草稿和测试输入会自动同步。离开前确认右上角显示「已同步」。公用电脑请退出账号，并注意合并过的访客记录仍会保留在本机。登录状态仅在当前标签页有效，最长 24 小时。

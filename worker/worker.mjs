@@ -20,11 +20,13 @@ async function readBody(request,max){
 }
 async function handle(request,env){
  const url=new URL(request.url);
- const scoped=url.pathname.match(/^\/v1\/(calc|la)\/(register|login|read|save|logout)$/);
+ const scoped=url.pathname.match(/^\/v1\/(calc|la|ielts)\/(register|login|read|save|logout)$/);
  const course=scoped?.[1],action=scoped?'/v1/'+scoped[2]:url.pathname;
+ const progressTable=course==="ielts"?"ielts_progress":"math_progress";
  const origin=request.headers.get("origin");
  const headers=new Headers({"cache-control":"no-store","vary":"Origin","X-Content-Type-Options":"nosniff","referrer-policy":"no-referrer"});
- if(origin===env.SITE){
+ const sameSite=origin===env.SITE || (course==="ielts" && !!env.IELTS_SITE && origin===env.IELTS_SITE);
+ if(sameSite){
   headers.set("Access-Control-Allow-Origin",origin);
   headers.set("Access-Control-Allow-Methods","POST, OPTIONS");
   headers.set("Access-Control-Allow-Headers","Authorization, Content-Type");
@@ -33,7 +35,7 @@ async function handle(request,env){
  function send(body,status=200){return Response.json(body,{headers,status})}
  const fail=(status,error)=>send({error},status);
  if(action==="/health"&&request.method==="GET")return send({service:"szu-c-sprint",ok:true});
- if(origin!==env.SITE||url.search)return fail(403,"origin");
+ if(!sameSite||url.search)return fail(403,"origin");
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(request.method!=="POST"||!/^application\/json(?:;|$)/i.test(request.headers.get("Content-Type")||""))return fail(400,"request");
  const isAuth=action==="/v1/register"||action==="/v1/login",signUp=action==="/v1/register";
@@ -44,7 +46,7 @@ async function handle(request,env){
    const stmt=(sql,...params)=>env.DB.prepare(sql).bind(...params);
    async function snapshot(owner,version=-1){
      if(course){
-       const row=await stmt("SELECT version, updated, CASE WHEN version=? THEN NULL ELSE ciphertext END AS ciphertext FROM math_progress WHERE owner=? AND course=?",version,owner,course).first();
+       const row=await stmt(`SELECT version, updated, CASE WHEN version=? THEN NULL ELSE ciphertext END AS ciphertext FROM ${progressTable} WHERE owner=? AND course=?`,version,owner,course).first();
        return row||{version:0,updated:0,ciphertext:null};
      }
      return stmt("SELECT version, updated, CASE WHEN version=? THEN NULL ELSE ciphertext END AS ciphertext FROM students WHERE id=?",version,owner).first()
@@ -97,8 +99,8 @@ async function handle(request,env){
    if(/[^a-zA-Z0-9+/=]/.test(ciphertext))return fail(400,"data");
    const changed=await (course
      ? version===0
-       ? stmt("INSERT INTO math_progress(owner,course,version,ciphertext,updated) VALUES(?,?,1,?,?) ON CONFLICT(owner,course) DO NOTHING",actor,course,ciphertext,now)
-       : stmt("UPDATE math_progress SET ciphertext=?,version=version+1,updated=? WHERE owner=? AND course=? AND version=?",ciphertext,now,actor,course,version)
+       ? stmt(`INSERT INTO ${progressTable}(owner,course,version,ciphertext,updated) VALUES(?,?,1,?,?) ON CONFLICT(owner,course) DO NOTHING`,actor,course,ciphertext,now)
+       : stmt(`UPDATE ${progressTable} SET ciphertext=?,version=version+1,updated=? WHERE owner=? AND course=? AND version=?`,ciphertext,now,actor,course,version)
      : stmt("UPDATE students SET ciphertext=?,version=version+1,updated=? WHERE id=? AND version=?",ciphertext,now,actor,version)).run();
    if(changed.meta.changes)return send({version:version+1,updated:now});
    const current=await snapshot(actor);

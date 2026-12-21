@@ -1,0 +1,21 @@
+.bar .status{display:none!important}
+#cloudCard{border-top-color:#355bcd}
+#cloudCard,#cloudCard form,.course-metrics,.course-metrics>div{min-width:0}
+.cloudEntry:not(.blocked),#cloud-feedback{color:#304d95}
+#course-toggle{color:#345496;background:#f1f5ff;border-color:#ccd6ee}
+[data-subject=ielts] span{background:#dae5ff;color:#2344ab}
+.course-tabs{background:#edf1fa}
+#course-list a[aria-current],#course-list a:hover,.course-tabs a:hover{color:#244cba;background:#e6effe}
+.course-tabs a[aria-current]{color:#244cba}
+pre.snip{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:600px){
+ header .bar nav{flex-wrap:wrap;gap:0;justify-content:flex-start;height:auto}
+ header .bar nav a{min-width:20%;justify-content:center;height:35px;font-size:13px}
+ header .bar nav a:nth-child(n+6){min-width:25%}
+ .course-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:370px){
+ header .bar nav a{font-size:12px}
+ .bar .logo .mark{width:24px;height:24px;font-size:16px}
+ #course-list{left:-80px}
+}

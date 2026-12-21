@@ -78,3 +78,4 @@ header .bar>.status{margin-left:0;white-space:nowrap}
 @media(max-width:360px){
   html[data-course="la"] header .bar nav a{font-size:12px}
 }
+[data-subject=ielts] span{background:#e0e9ff;color:#2551b2;font-size:15px}

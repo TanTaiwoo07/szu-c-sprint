@@ -22,3 +22,12 @@ CREATE TABLE IF NOT EXISTS math_progress (
   updated INTEGER NOT NULL,
   PRIMARY KEY(owner, course)
 );
+
+CREATE TABLE IF NOT EXISTS ielts_progress (
+  owner TEXT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  course TEXT NOT NULL CHECK(course='ielts'),
+  version INTEGER NOT NULL,
+  ciphertext TEXT NOT NULL,
+  updated INTEGER NOT NULL,
+  PRIMARY KEY(owner, course)
+);

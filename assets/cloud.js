@@ -39,7 +39,7 @@ window.studyCloud=(()=>{
   if(!user){
    const reg=mode==='register';
    return `<section class="panel stack" id="cloudCard"><div class="spread wrap"><h2>${reg?'创建同步账号':'登录云同步'}</h2><button class="link" type="button" id="change-mode" onclick="studyCloud.toggle()">${reg?'已有账号，去登录':'首次使用？注册账号'}</button></div>
-   <p class="small muted">C 语言、高数、线代共用一个账号，三门课分开加密保存。已注册过任一门课，直接登录即可。</p>
+   <p class="small muted">C 语言、高数、线代和雅思共用一个账号，四门课分开加密保存。已注册过任一门课，直接登录即可。</p>
    <form id="cloud-form" class="stack" onsubmit="studyCloud.submit(event)">
     <div class="cloudFields">
      <label>用户名<input id="cloud-name" name="username" class="input" placeholder="3–32 位字母、数字、_ 或 -" autocapitalize="none" autocomplete="username" spellcheck="false" required maxlength="32"></label>
@@ -53,7 +53,7 @@ window.studyCloud=(()=>{
   }
   return `<section class="panel stack" id="cloudCard"><div class="spread wrap"><h2>${subject} · ${esc(user.name)}</h2><button class="link" id="sign-out" onclick="studyCloud.signout()">${user.expired?'退出并重新登录':'退出登录'}</button></div>
   <p id="cloud-feedback" role="status" class="muted small"></p>
-  <div class="flex wrap"><button type="button" class="btn sm" onclick="studyCloud.sync(true)" ${user.expired?'disabled':''}>立即同步</button><small>三科共用登录，进度分开保存。退出后本标签页的三科均会退出。</small></div></section>`
+  <div class="flex wrap"><button type="button" class="btn sm" onclick="studyCloud.sync(true)" ${user.expired?'disabled':''}>立即同步</button><small>四科共用登录，进度分开保存。退出后本标签页的四科均会退出。</small></div></section>`
  }
  function toggle(){
    if(starting||user)return;

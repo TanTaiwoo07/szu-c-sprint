@@ -5,7 +5,8 @@
   "preview_urls": false,
   "compatibility_date": "2026-01-01",
   "vars": {
-    "SITE": "https://<YOUR_USERNAME>.github.io"
+    "SITE": "https://<YOUR_USERNAME>.github.io",
+    "IELTS_SITE": "https://<YOUR_STATIC_WORKER>.workers.dev"
   },
   "d1_databases": [
     {
