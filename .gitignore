@@ -1,0 +1,4 @@
+*.local
+*.log
+*进度*.json
+.DS_Store
