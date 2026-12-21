@@ -9,7 +9,7 @@ window.studyCloud=(()=>{
  let user=null,starting=false,mode='login',notice='',serial=0;
 
  const empty=()=>safeProgress({answers:{},read:{},solved:{},failed:{},drafts:{},inputs:{},day:0});
- const hasWork=s=>!!(s.attempt||s.diag||s.practice||[s.answers,s.read,s.drafts,s.inputs,s.failed,s.solved].some(m=>Object.keys(m).length));
+ const hasWork=s=>!!(s.resume||s.last||s.day||s.attempt||s.diag||s.practice||s.alternates?.length||[s.answers,s.read,s.drafts,s.inputs,s.failed,s.solved].some(m=>Object.keys(m).length));
  const messages={taken:'用户名已注册，请直接登录或更换用户名。',credentials:'用户名或密码不正确，请重试。',size:'存档超过容量，请精简过长的代码或测试输入后重试。',slow:'操作过于频繁，稍后会重试。',session:'登录已过期，请重新登录。',network:'暂时无法连接云端，请检查网络。',service:'云服务暂时不可用，请稍后重试。',invalid:'进度验证失败，已停止写入。请保留本机备份。'};
  function problem(code){return Object.assign(Error(messages[code]||messages.service),{code})}
  async function call(action,data,account=null,leaving=false){
