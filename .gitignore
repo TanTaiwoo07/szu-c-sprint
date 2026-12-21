@@ -2,3 +2,8 @@
 *.log
 *进度*.json
 .DS_Store
+.wrangler/
+wrangler.jsonc
+.dev.vars*
+.env*
+node_modules/

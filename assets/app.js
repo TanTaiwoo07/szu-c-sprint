@@ -57,6 +57,13 @@ function safeProgress(raw){
  if(ts(raw.savedAt))state.savedAt=raw.savedAt;
  state.currentQuiz=raw.currentQuiz==='practice'?'practice':'diag';
  if(state.resume==='q'&&!state[state.currentQuiz])delete state.resume;
+ state.alternates=[];
+ if(Array.isArray(raw.alternates)){
+   for(const c of raw.alternates.slice(0,20)){
+     check(c&&idsForCode.includes(c.id)&&typeof c.code==='string');
+     state.alternates.push({id:c.id,code:c.code})
+   }
+ }
  return state
 }
 function loadProgress(){
@@ -64,13 +71,16 @@ function loadProgress(){
  catch{persist=false}
 }
 function save(){
+ if(studyCloud.silent())return;
  st.savedAt=Date.now();
+ if(studyCloud.signed()){studyCloud.changed();return}
  try{localStorage.setItem(key,JSON.stringify(st));persist=true}
  catch{persist=false;toast("浏览器未能保存，请到「学习进度」导出备份")}
  const h=$('.bar .status');if(h)h.innerHTML=statusMarkup()
 }
 function statusMarkup(){return `<i class="led" ${persist?'':'style="background:#b9441d"'}></i>${persist?'学习进度':'未保存'} ${I('right')}`}
 function remember(){
+ if(studyCloud.silent())return;
  let r=route==='learn'?'learn/'+(idList.includes(arg)?arg:'io'):route==='solve'?'solve/'+(idsForCode.includes(arg)?arg:'io'):route;
  if(!validRoute(r)||r==='q'&&!session)return;
  if(r==='q')st.currentQuiz=session.type==='diag'?'diag':'practice';
@@ -99,6 +109,7 @@ function backup(){
 function dateText(n){return n?new Date(n).toLocaleString('zh-CN',{hour12:false}):'尚无学习记录'}
 function backupPrevious(){try{return localStorage.getItem(rollbackKey)}catch{return null}}
 async function restore(file,undo=false){
+ if(studyCloud.signed())return;
  if(!file&&!undo)return;
  let p;
  try{
@@ -123,13 +134,15 @@ async function restore(file,undo=false){
 function progressPage(){
  let done=Object.keys(st.answers).length,stats=[['已读讲义',Object.keys(st.read).length,9],['小测已答',done,36],['编程通过',Object.keys(st.solved).length,13]];
  main.innerHTML=`<div class="narrow stack">${a('home',I('back')+' 复习路线')}
- ${head('学习进度',persist?'本浏览器自动保存 · '+dateText(st.savedAt):'当前浏览器未能持久保存，请先导出进度。')}
+ ${head('学习进度',studyCloud.signed()?'在其他电脑上登录同一账号即可继续。':persist?'访客进度保存在本浏览器 · '+dateText(st.savedAt):'浏览器无法持久保存，建议先导出进度。')}
+ ${studyCloud.card()}
  ${latest()}<section class="panel stack"><div class="statgroup">${stats.map(([name,n,total])=>`<div><small>${name}</small><div><b class="score">${n}</b> / ${total}</div>${meter(n,total)}</div>`).join('')}</div>
  <div class="flex wrap">${a('miss','错题 '+st.wrong.length+' · 待调试 '+Object.keys(st.failed).length,'pill')}${st.practice?b("resumeQuiz('practice')",st.practice.done?'上次小测报告':'继续上次小测','pill'):''}${st.diag?b("resumeQuiz('diag')",st.diag.done?'摸底报告':'继续摸底','pill'):''}${st.attempt?a('exam',active()?'模考计时中':'查看模考','pill'):''}</div></section>
- <section class="panel stack"><h2>换电脑继续学</h2><p>在这台设备导出进度文件，传到另一台设备，再打开本页导入。离线版与网页版也能互相导入。</p>
- <div class="flex wrap">${b('backup()',I('down')+' 导出进度','btn primary')}${b("document.getElementById('progressFile').click()","导入进度")}${backupPrevious()?b('restore(null,true)','恢复上一份','link'):''}</div>
+ ${studyCloud.conflicts()}
+ <details><summary>本地备份与离线版迁移</summary><div class="stack"><p>使用云同步时，无需手动备份。进度文件可用于离线版，含代码和测试输入，请妥善保管。</p>
+ <div class="flex wrap">${b('backup()',I('down')+' 导出进度','btn primary')}${studyCloud.signed()?'':b("document.getElementById('progressFile').click()","导入进度")}${!studyCloud.signed()&&backupPrevious()?b('restore(null,true)','恢复上一份','link'):''}</div>
  <input id="progressFile" type="file" hidden accept=".json,application/json" onchange="restore(this.files[0]);this.value=''">
- <small>文件包含答题记录、错题、代码、测试输入和模考时间。请自己保管。进度不自动上传或跨设备同步，清除浏览数据后需用备份恢复。</small></section>
+ <small>导入本地文件需先退出登录。随后登录时可选择合并访客进度。</small></div></details>
  ${Object.keys(st.drafts).length?`<section class="panel stack"><h3>我的代码草稿</h3>${Object.keys(st.drafts).map(k=>a('solve/'+k,(k==='free'?'自由编程区':esc(get(k).task.title))+' '+I('right'))).join('')}</section>`:''}</div>`
 }
 
@@ -140,6 +153,7 @@ function confirmDo(title,body,action,yes='确定'){
  let d=$('dialog');d.innerHTML=`<h2>${title}</h2><p class="gap mb">${body}</p><div class="flex"><span class="spacer"></span>${b("document.querySelector('dialog').close()","取消")}<button class="btn primary" id="agree">${yes}</button></div>`;$('#agree').onclick=()=>{d.close();action()};d.showModal()
 }
 function nav(){
+ studyCloud.header();
  let act={learn:'learn',solve:arg?.startsWith('exam')?'exam':'learn',exam:'exam',miss:'miss',sheet:'sheet',q:'learn',home:'home',guide:'home'}[route]||'home';
  $('nav').innerHTML=[['home','复习路线'],['learn','专题精讲'],['exam','编程模考'],['miss','错题本'],['sheet','考前速查']].map(([k,v])=>a(k,v,k==act?'active':'')).join('');
  $('.bar .status').innerHTML=statusMarkup()
@@ -150,7 +164,7 @@ function render(){
  if(route=='q'&&!session)session=st[st.currentQuiz]||st.diag||st.practice;
  remember();
  if(route=='progress')progressPage();else if(route=='learn')learn(idList.includes(arg)?arg:'io');else if(route=='solve')solve(arg||'io');else if(route=='exam')examPage();else if(route=='miss')miss();else if(route=='sheet')sheet();else if(route=='bridge')bridge();else if(route=='guide')guide();else if(route=='q'&&session)quizPage();else home();
- scrollTo(0,0);tick()
+ scrollTo(0,0);tick();studyCloud.header()
 }
 function day(d){st.day=d;save();$('#day').innerHTML=dayBlock()}
 function row(id){
@@ -237,7 +251,7 @@ function guide(){
  main.innerHTML=`<div class="narrow stack">${a('home',I('back')+' 复习路线')}${head("题源与取舍","2026 年 12 月 20 日抽查班级 OJ。题号供回看，请在自己的课程平台内查找。")}
  <div class="note accent">复习顺序依据抽样题目和知识之间的联系安排。没有看到正式试卷或考试大纲。本站题意经改写，数据范围、格式和主函数以本站练习为准。模拟卷为原创，限时和分值供自测。</div>
  ${banks.map(([n,t,d])=>`<div class="panel"><div class="spread mb"><h3>${t}</h3><span class="badge noshrink">题库 ${n}</span></div><p>${d}</p></div>`).join('')}
- <section class="panel"><h3>用什么标准写</h3><p class="gap">这里使用 Clang 22、C11、wasm32-wasi，int、long、指针均为 4 字节。学校编译选项未核实。想兼顾较老的课程环境，可把声明放在各语句块开头，使用固定容量数组、标准头文件、int main(void) 和 /* 注释 */。long long、%zu、负数整除向零截断按 C99 及以后讲。题面给了函数原型时要原样保留。</p><p class="gap">编译、运行都在浏览器本地完成。每例最多 3 秒，内存上限 128 MiB，输出上限 64 KiB。超时优先查循环和递归。自动测试保留行内和行尾空格，只统一换行符并允许省略最后一个换行。通过自测不代表通过学校隐藏数据，指定算法、指针、递归和内存释放要自己检查。</p><p class="gap">点击右上角「学习进度」可以备份，换设备后自行导入。隐私模式或清理浏览器数据可能丢失进度。代码可下载为 .c 文件。第三方许可见仓库 assets 目录。</p></section></div>`
+ <section class="panel"><h3>用什么标准写</h3><p class="gap">这里使用 Clang 22、C11、wasm32-wasi，int、long、指针均为 4 字节。学校编译选项未核实。想兼顾较老的课程环境，可把声明放在各语句块开头，使用固定容量数组、标准头文件、int main(void) 和 /* 注释 */。long long、%zu、负数整除向零截断按 C99 及以后讲。题面给了函数原型时要原样保留。</p><p class="gap">编译、运行都在浏览器本地完成。每例最多 3 秒，内存上限 128 MiB，输出上限 64 KiB。超时优先查循环和递归。自动测试保留行内和行尾空格，只统一换行符并允许省略最后一个换行。通过自测不代表通过学校隐藏数据，指定算法、指针、递归和内存释放要自己检查。</p><p class="gap">登录云同步后，学习记录、代码草稿与测试输入在浏览器加密后上传。访客记录只留在本机。公用电脑请在离开前确认已同步并退出账号。代码可下载为 .c 文件。第三方许可见仓库 assets 目录。</p></section></div>`
 }
 
 
@@ -275,7 +289,7 @@ let taskNow,taskId;
 function solve(id){
  let free=id=='free',e=exam.findIndex(v=>v.id==id),mock=e>=0,l=get(id),t=free?sandbox:l.task,sub=!!t.prefix;
  taskNow=t;taskId=id;
- if(!mock&&!free){st.last=id;st.day=days.findIndex(arr=>arr.includes(id));save()}
+ if(!mock&&!free&&!studyCloud.silent()&&st.last!==id){st.last=id;st.day=days.findIndex(arr=>arr.includes(id));save()}
  let back=mock?'exam':free?'home':'learn/'+id;
  main.innerHTML=`<div class="spread wrap mb">${a(back,I('back')+(mock?'模考总览':free?'复习路线':'返回精讲'))}
  ${mock?`<div class="tabs">${exam.map((v,i)=>a('solve/'+v.id,letters[i]+(active()&&st.attempt.results[v.id]?' ✓':''),id==v.id?'active':'')).join('')}</div><div class="flex" id="examTop">${active()?clock()+b("finish()","结束模考","btn sm"):'<span class="badge">自由练习</span>'}</div>`:`<div class="flex wrap"><select class="input" aria-label="切换编程题" onchange="go('solve/'+this.value)">${[...lessons,{id:'free',task:sandbox}].map(v=>`<option value="${v.id}" ${v.id==id?'selected':''}>${esc(v.task.title)}</option>`).join('')}</select></div>`}</div>
@@ -345,7 +359,7 @@ window.addEventListener('keydown',e=>{
  if(n>=0){e.preventDefault();answer(n)}
  if(e.key=='Enter'&&session.answers.length>session.pos){e.preventDefault();nextQ()}
 });
-loadProgress();setInterval(tick,1000);render();
+setInterval(tick,1000);studyCloud.init();
 
 
 function bridge(){

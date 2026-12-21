@@ -1,0 +1,46 @@
+{
+  "name": "szu-c-sprint-sync",
+  "main": "worker.mjs",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-01-01",
+  "vars": {
+    "SITE": "https://<YOUR_USERNAME>.github.io"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "szu-c-progress",
+      "database_id": "<YOUR_D1_DATABASE_ID>"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "AUTH_LIMIT",
+      "namespace_id": "604912",
+      "simple": {
+        "limit": 20,
+        "period": 60
+      }
+    },
+    {
+      "name": "WRITE_LIMIT",
+      "namespace_id": "604913",
+      "simple": {
+        "limit": 100,
+        "period": 60
+      }
+    },
+    {
+      "name": "REG_LIMIT",
+      "namespace_id": "604914",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ],
+  "observability": {
+    "enabled": false
+  }
+}
