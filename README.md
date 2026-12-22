@@ -51,10 +51,17 @@ C 语言网页首次运行程序时从本站加载约 25.6 MB 编译器文件。
 - `assets/trace.js` 指针、矩阵、递归的交互演示
 - [编译器及运行时的第三方许可](assets/compiler/LICENSES.txt) · [CodeMirror 许可](assets/editor/LICENSE.txt)
 
+## 自动发布
+
+把网站改动推送或合并到 `main` 即可。GitHub Pages 从仓库根目录发布，[Publish Cloudflare Pages](https://github.com/TanTaiwoo07/szu-c-sprint/actions/workflows/cloudflare-pages.yml) 同时构建并部署到 [szu-sprint.pages.dev](https://szu-sprint.pages.dev/)。两个入口各自发布，完成时间可能相差几分钟。
+
+- 工作流串行部署，发布前核对最新提交。发布后比对[线上版本号](https://szu-sprint.pages.dev/build-id.txt)、首页、四门课程和账号脚本，并检查四个进度接口能否正确识别未登录请求。失败时打开上面的 Actions 记录查看具体步骤，可在 `main` 上用 **Run workflow** 重试。
+- Cloudflare 构建运行 `python cloudflare/build.py`，只打包 Git 跟踪的前端资源和同域网关。新增课程目录或根目录文件时应同步更新该脚本的文件列表。只修改 `worker/` 内的同步后端或 D1 结构，需要单独部署和检查数据兼容性。
+- 发布凭据保存在仓库的 Actions Secrets 里。`CLOUDFLARE_API_TOKEN` 只需目标账号的 Cloudflare Pages 编辑权限，`CLOUDFLARE_ACCOUNT_ID` 指定目标账号。更换令牌时更新对应的 Secret 即可。请勿把令牌写到源码或工作流中。
+
 ## 云同步服务
 
 - Cloudflare Pages 的 [C 语言](https://szu-sprint.pages.dev/c/)、[高数](https://szu-sprint.pages.dev/calc/)、[线代](https://szu-sprint.pages.dev/la/) 和 [大学英语](https://szu-sprint.pages.dev/ielts/) 各自从同一域名加载资源。`/v1/*` 由 Pages Functions 通过服务绑定交给现有同步 Worker。数据库和账号无需复制。
-- GitHub Pages 随 main 分支发布。Cloudflare Pages 使用独立的直接上传项目。前端有更新时，从仓库根目录运行 `python cloudflare/build.py`，再到 `cloudflare/` 目录运行 `npx wrangler pages deploy dist --project-name szu-sprint --branch main`。构建只包含 Git 跟踪的前端文件，配置和服务端源文件不会作为静态资源上传。
 - 自行部署时，请先将 `worker/wrangler.example.jsonc` 中的 `PAGES_SITE` 与 `cloudflare/wrangler.toml` 中的 `PUBLIC_ORIGIN` 设为同一个生产域名，并调整 Pages 项目名和服务绑定。同步 Worker 只需部署一份。
 - `assets/cloud.js` 管理登录、加密缓存、自动同步和重试。`assets/vault.js` 使用浏览器 Web Crypto。`assets/merge.js` 对上次同步版本、本地更改和远端更新进行合并。
 - `worker/worker.mjs` 是 Cloudflare Worker 源码。D1 存放账号标识、验证值、会话摘要和带版本号的密文。写入以版本号为条件，冲突时客户端合并后重试。加密后的存档编码上限为 1,500,000 字节。
