@@ -35,7 +35,14 @@ async function handle(request,env){
  }
  function send(body,status=200){return Response.json(body,{headers,status})}
  const fail=(status,error)=>send({error},status);
- if(action==="/health"&&request.method==="GET")return send({service:"szu-c-sprint",ok:true});
+ if(action==="/health"&&(request.method==="GET"||request.method==="HEAD")){
+   // Check the runtime bindings without opening a session or querying any user records.
+   const ok=typeof env.DB?.prepare==="function" &&
+     [env.AUTH_LIMIT,env.WRITE_LIMIT,env.REG_LIMIT].every(limiter=>typeof limiter?.limit==="function");
+   const status=ok?200:503;
+   if(request.method==="HEAD")return new Response(null,{status,headers});
+   return send({service:"szu-c-sprint",ok},status)
+ }
  if(!sameSite||url.search)return fail(403,"origin");
  if(request.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(request.method!=="POST"||!/^application\/json(?:;|$)/i.test(request.headers.get("Content-Type")||""))return fail(400,"request");

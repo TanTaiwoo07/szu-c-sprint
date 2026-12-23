@@ -46,6 +46,24 @@ const env = {
   IELTS_SITE: 'https://english.example',
 };
 
+// Health probes must not query D1 or consume any user's rate limit.
+const probeBindings = {
+  DB: { prepare() { throw Error('Unexpected health query'); } },
+  ...Object.fromEntries(['AUTH_LIMIT', 'REG_LIMIT', 'WRITE_LIMIT'].map(key =>
+    [key, { limit() { throw Error('Unexpected health rate limit'); } }])),
+};
+for (const missing of [null, ...Object.keys(probeBindings)]) {
+  const bindings = { ...probeBindings };
+  if (missing) delete bindings[missing];
+  for (const method of ['HEAD', 'GET']) {
+    const response = await worker.fetch(new Request('https://sync.example/health', { method }), bindings);
+    assert.equal(response.status, missing ? 503 : 200);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    if (method === 'HEAD') assert.equal(response.body, null);
+    else assert.deepEqual(await response.json(), { service: 'szu-c-sprint', ok: !missing });
+  }
+}
+
 // Seed the previous storage format directly. Registering through the new handler
 // alone would miss changes that break existing accounts or invalidate sessions.
 const hash = s => createHash('sha256').update(s).digest('hex');
