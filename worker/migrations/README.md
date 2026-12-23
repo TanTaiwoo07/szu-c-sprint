@@ -42,6 +42,15 @@ node .github/scripts/worker-test.mjs worker
 
 在 Cloudflare 的 Workers KV 中查看上述私有命名空间，按 Actions 摘要里的 UTC 时间定位 `before/` 下的记录，或从 `_szu_migrations.recovery_key` 查找。记录有效期 7 天。实际数据由 D1 的连续备份保留，超出账户保留期的书签将不可用。此方案未生成异地离线副本。
 
+可在 D1 控制台选中 `szu-c-progress`，执行以下只读查询，核对最近一次成功迁移的提交号和恢复点位置。失败的事务不会留下成功记录，仍可按 UTC 时间在私有 KV 找到迁移前的恢复点。
+
+```sql
+SELECT seq, name, revision, applied_at, recovery_key
+FROM _szu_migrations ORDER BY seq DESC LIMIT 5;
+```
+
+定位事故时先核对 `revision`，再检查待撤销步骤之后是否有用户写入。撤销表或列因保护检查而停止时，先在新版本中保留并兼容该字段。不要删除已有迁移文件或修改历史表来强行通过检查。
+
 ## 发布权限
 
 专用 Worker `szu-sprint-migrations` 只绑定这个 D1 数据库 和保存恢复点的 KV。它校验 GitHub Actions 的短期 OIDC 身份、仓库编号、主分支推送、工作流路径、提交号和请求内容，拒绝任意 SQL。发布作业没有 D1 管理令牌。迁移服务与同步服务分别发布。
