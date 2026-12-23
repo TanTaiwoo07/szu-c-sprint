@@ -1,0 +1,77 @@
+name: Publish sync Worker
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - worker/worker.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: szu-c-sprint-sync-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'TanTaiwoo07/szu-c-sprint' && github.ref == 'refs/heads/main' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a change to the runtime code
+        id: diff
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          old=$(git rev-parse --verify "$BEFORE:worker/worker.mjs")
+          new=$(git rev-parse --verify "HEAD:worker/worker.mjs")
+          if [[ "$old" != "$new" ]]; then echo 'changed=true' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check existing accounts, sessions and progress with in-memory SQLite
+        if: steps.diff.outputs.changed == 'true'
+        run: node .github/scripts/worker-test.mjs worker
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Skip code superseded on main, ignoring newer frontend-only commits
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/contents/worker/worker.mjs?ref=main" --jq .sha)
+          [[ "$latest" =~ ^[a-f0-9]{40}$ ]]
+          if [[ "$(git rev-parse HEAD:worker/worker.mjs)" == "$latest" ]]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "A newer Worker revision is already on main." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Verify bindings, deploy the Worker version and check production
+        if: steps.head.outputs.current == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_WORKERS_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+        run: node .github/scripts/deploy-sync.mjs

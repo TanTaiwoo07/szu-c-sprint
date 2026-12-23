@@ -56,8 +56,18 @@ C 语言网页首次运行程序时从本站加载约 25.6 MB 编译器文件。
 把网站改动推送或合并到 `main` 即可。GitHub Pages 从仓库根目录发布，[Publish Cloudflare Pages](https://github.com/TanTaiwoo07/szu-c-sprint/actions/workflows/cloudflare-pages.yml) 同时构建并部署到 [szu-sprint.pages.dev](https://szu-sprint.pages.dev/)。两个入口各自发布，完成时间可能相差几分钟。
 
 - 工作流串行部署，发布前核对最新提交。发布后比对[线上版本号](https://szu-sprint.pages.dev/build-id.txt)、首页、四门课程和账号脚本，并检查四个进度接口能否正确识别未登录请求。失败时打开上面的 Actions 记录查看具体步骤，可在 `main` 上用 **Run workflow** 重试。
-- Cloudflare 构建运行 `python cloudflare/build.py`，只打包 Git 跟踪的前端资源和同域网关。新增课程目录或根目录文件时应同步更新该脚本的文件列表。只修改 `worker/` 内的同步后端或 D1 结构，需要单独部署和检查数据兼容性。
+- Cloudflare 构建运行 `python cloudflare/build.py`，只打包 Git 跟踪的前端资源和同域网关。新增课程目录或根目录文件时应同步更新该脚本的文件列表。
 - 发布凭据保存在仓库的 Actions Secrets 里。`CLOUDFLARE_API_TOKEN` 只需目标账号的 Cloudflare Pages 编辑权限，`CLOUDFLARE_ACCOUNT_ID` 指定目标账号。更换令牌时更新对应的 Secret 即可。请勿把令牌写到源码或工作流中。
+
+### 同步后端发布
+
+[Publish sync Worker](https://github.com/TanTaiwoo07/szu-c-sprint/actions/workflows/cloudflare-sync.yml) 只在推送到 `main` 且 `worker/worker.mjs` 的内容有变化时自动发布。修改课程、首页、网关、说明文档、示例配置或 SQL 文件都不会单独触发后端发布。工作流不执行生产数据库的建表、初始化或迁移操作。涉及表结构的改动需要单独安排兼容性检查和迁移。
+
+1. 在独立的测试任务里运行 `node .github/scripts/worker-test.mjs worker`（Node 24）。内存数据库模拟已有账号、会话、四门课的存档和版本冲突。
+2. 发布前比对主分支上的后端文件内容。读取当前承接全部流量的 Worker 版本，核对数据库标识的指纹、站点来源和限流配置。上传候选版本后再次检查绑定，确认无变化再切换流量。
+3. 检查健康接口、四科读取接口和站点来源。检查使用未签发的会话，预期返回 `401`。如果切换后检查反复失败，且线上仍是本次发布，工作流会尝试切回上一版本。可在运行摘要查看版本号。
+
+后端使用独立的仓库密钥 `CLOUDFLARE_WORKERS_API_TOKEN`，范围为 `szu-c-sprint-sync` 这一个 Worker 的 **Individual Workers Editor**，与前端共用 `CLOUDFLARE_ACCOUNT_ID`。部署令牌没有直接管理 D1 的权限，发布的代码可以通过 `DB` 绑定读写数据。合并到主分支前，请审查对后端和发布脚本的修改。
 
 ## 云同步服务
 
