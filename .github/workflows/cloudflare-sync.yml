@@ -1,10 +1,12 @@
-name: Publish sync Worker
+name: Sync Worker and D1
 
 on:
   push:
     branches: [main]
     paths:
       - worker/worker.mjs
+      - worker/schema.sql
+      - 'worker/migrations/*.json'
 
 permissions:
   contents: read
@@ -12,6 +14,7 @@ permissions:
 concurrency:
   group: szu-c-sprint-sync-production
   cancel-in-progress: false
+  queue: max
 
 jobs:
   check:
@@ -19,33 +22,69 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      changed: ${{ steps.diff.outputs.changed }}
+      worker: ${{ steps.diff.outputs.worker }}
+      schema: ${{ steps.diff.outputs.schema }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Require a change to the runtime code
+      - name: Classify the pushed changes
         id: diff
         env:
           BEFORE: ${{ github.event.before }}
         run: |
           set -euo pipefail
-          old=$(git rev-parse --verify "$BEFORE:worker/worker.mjs")
-          new=$(git rev-parse --verify "HEAD:worker/worker.mjs")
-          if [[ "$old" != "$new" ]]; then echo 'changed=true' >> "$GITHUB_OUTPUT"; fi
+          git rev-parse --verify "$BEFORE^{commit}" >/dev/null
+          if [[ "$(git rev-parse --verify "$BEFORE:worker/worker.mjs")" != "$(git rev-parse --verify HEAD:worker/worker.mjs)" ]]; then
+            echo 'worker=true' >> "$GITHUB_OUTPUT"
+          fi
+          git diff --name-only "$BEFORE" HEAD -- 'worker/migrations/*.json' > "$RUNNER_TEMP/changes"
+          if [[ -s "$RUNNER_TEMP/changes" ]]; then echo 'schema=true' >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: steps.diff.outputs.changed == 'true'
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check existing accounts, sessions and progress with in-memory SQLite
-        if: steps.diff.outputs.changed == 'true'
+      - name: Test migration safety, backup failure and rollback offline
+        run: |
+          npm ci --prefix .github/d1 --ignore-scripts --no-audit --no-fund
+          node --test .github/d1/*.test.mjs
+      - name: Upgrade existing accounts, sessions and four snapshots in memory
         run: node .github/scripts/worker-test.mjs worker
 
-  deploy:
+  database:
     needs: check
-    if: needs.check.outputs.changed == 'true'
+    if: needs.check.outputs.schema == 'true' || needs.check.outputs.worker == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Confirm pending migrations are still on main
+        if: needs.check.outputs.schema == 'true'
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/main
+          git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD
+          git diff --exit-code --diff-filter=DMRT --name-only HEAD FETCH_HEAD -- worker/migrations/ worker/schema.sql
+      - name: Save D1 recovery point and apply pending changes atomically
+        if: needs.check.outputs.schema == 'true'
+        run: node .github/d1/run.mjs apply
+      - name: Verify existing schema without making changes
+        if: needs.check.outputs.schema != 'true'
+        run: node .github/d1/run.mjs verify
+
+  deploy:
+    needs: [check, database]
+    if: needs.check.outputs.worker == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:

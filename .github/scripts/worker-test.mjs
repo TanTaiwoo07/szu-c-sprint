@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
+import { readPlan, simulate } from '../d1/local.mjs';
 
 const dir = resolve(process.argv[2] || 'worker');
 globalThis.fetch = () => { throw Error('Unexpected network request in offline test'); };
@@ -88,6 +89,9 @@ for (const [i, course] of courses.entries()) {
 }
 db.prepare('INSERT INTO sessions (ticket,owner,expires) VALUES (?,?,?)')
   .run(hash('ticket:' + oldToken), id, Date.now() + 3600000);
+
+// Run the entire upgrade on data written by a previous version of the Worker.
+await simulate(db, readPlan(dir));
 
 async function call(course, action, token, body = {}, status = 200, origin = env.PAGES_SITE) {
   const path = '/v1/' + (course ? course + '/' : '') + action;

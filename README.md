@@ -61,7 +61,16 @@ C 语言网页首次运行程序时从本站加载约 25.6 MB 编译器文件。
 
 ### 同步后端发布
 
-[Publish sync Worker](https://github.com/TanTaiwoo07/szu-c-sprint/actions/workflows/cloudflare-sync.yml) 只在推送到 `main` 且 `worker/worker.mjs` 的内容有变化时自动发布。修改课程、首页、网关、说明文档、示例配置或 SQL 文件都不会单独触发后端发布。工作流不执行生产数据库的建表、初始化或迁移操作。涉及表结构的改动需要单独安排兼容性检查和迁移。
+[Sync Worker and D1](https://github.com/TanTaiwoo07/szu-c-sprint/actions/workflows/cloudflare-sync.yml) 根据推送到 `main` 的文件决定执行哪些步骤。
+
+| 改动 | 生产数据库 | 同步 Worker |
+| --- | --- | --- |
+| 首页、课程、网关、文档 | 跳过 | 跳过 |
+| 仅改 `worker/worker.mjs` | 只读核对版本 | 核对通过后发布 |
+| 仅改 `worker/migrations/*.json` | 只迁移未执行的变更 | 跳过 |
+| 同时修改代码和迁移 | 先备份、迁移和校验 | 成功后再发布 |
+
+`worker/schema.sql` 是已有四张业务表的基线，单独改动只会触发离线检查。要升级数据库请追加带编号的迁移文件。详见[迁移、备份与回滚说明](worker/migrations/README.md)。
 
 1. 在独立的测试任务里运行 `node .github/scripts/worker-test.mjs worker`（Node 24）。内存数据库模拟已有账号、会话、四门课的存档和版本冲突。
 2. 发布前比对主分支上的后端文件内容。读取当前承接全部流量的 Worker 版本，核对数据库标识的指纹、站点来源和限流配置。上传候选版本后再次检查绑定，确认无变化再切换流量。
